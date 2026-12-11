@@ -1,0 +1,293 @@
+// ============================================================
+// Destinations de livraison — villes & régions du Sénégal
+// Chaque destination affiche un délai estimé au client.
+// ⚠️ Le backend (src/utils/shipping.utils.js) contient la
+// même liste pour les libellés et la logique de paiement —
+// penser à synchroniser les deux fichiers.
+// ============================================================
+
+export const DESTINATIONS = [
+  // ── Dakar et environs — livraison locale, paiement à la livraison OK ──
+  {
+    value: 'SENEGAL',
+    label: 'Dakar',
+    region: 'Dakar et environs',
+    description: 'Livraison locale dans la capitale',
+    delayLabel: '24 à 48 h',
+    flag: '🇸🇳',
+    isLocal: true,
+  },
+  {
+    value: 'PIKINE',
+    label: 'Pikine',
+    region: 'Dakar et environs',
+    description: 'Livraison locale dans la couronne dakaroise',
+    delayLabel: '24 à 48 h',
+    flag: '🇸🇳',
+    isLocal: true,
+  },
+  {
+    value: 'GUEDIAWAYE',
+    label: 'Guédiawaye',
+    region: 'Dakar et environs',
+    description: 'Livraison locale dans la couronne dakaroise',
+    delayLabel: '24 à 48 h',
+    flag: '🇸🇳',
+    isLocal: true,
+  },
+  {
+    value: 'RUFISQUE',
+    label: 'Rufisque',
+    region: 'Dakar et environs',
+    description: 'Livraison locale dans la couronne dakaroise',
+    delayLabel: '24 à 72 h',
+    flag: '🇸🇳',
+    isLocal: true,
+  },
+
+  // ── Grande couronne — Mobile Money uniquement ──
+  {
+    value: 'THIES',
+    label: 'Thiès',
+    region: 'Grande couronne',
+    description: 'Deuxième ville du pays',
+    delayLabel: '2 à 4 jours',
+    flag: '🇸🇳',
+    isLocal: false,
+  },
+  {
+    value: 'MBOUR',
+    label: 'Mbour',
+    region: 'Grande couronne',
+    description: 'Ville côtière à 80 km de Dakar',
+    delayLabel: '2 à 4 jours',
+    flag: '🇸🇳',
+    isLocal: false,
+  },
+  {
+    value: 'SALY',
+    label: 'Saly',
+    region: 'Grande couronne',
+    description: 'Station balnéaire',
+    delayLabel: '2 à 4 jours',
+    flag: '🇸🇳',
+    isLocal: false,
+  },
+  {
+    value: 'KAOLACK',
+    label: 'Kaolack',
+    region: 'Grande couronne',
+    description: 'Capitale du Saloum',
+    delayLabel: '3 à 5 jours',
+    flag: '🇸🇳',
+    isLocal: false,
+  },
+
+  // ── Régions — Mobile Money uniquement ──
+  {
+    value: 'ZIGUINCHOR',
+    label: 'Ziguinchor',
+    region: 'Régions',
+    description: 'Capitale de la Casamance',
+    delayLabel: '4 à 7 jours',
+    flag: '🇸🇳',
+    isLocal: false,
+  },
+  {
+    value: 'SAINT_LOUIS',
+    label: 'Saint-Louis',
+    region: 'Régions',
+    description: 'Capitale nord, classée au patrimoine UNESCO',
+    delayLabel: '3 à 5 jours',
+    flag: '🇸🇳',
+    isLocal: false,
+  },
+  {
+    value: 'TOUBA',
+    label: 'Touba',
+    region: 'Régions',
+    description: 'Ville religieuse du centre',
+    delayLabel: '3 à 5 jours',
+    flag: '🇸🇳',
+    isLocal: false,
+  },
+  {
+    value: 'DIURBEL',
+    label: 'Diourbel',
+    region: 'Régions',
+    description: 'Capitale du Diourbel',
+    delayLabel: '3 à 5 jours',
+    flag: '🇸🇳',
+    isLocal: false,
+  },
+  {
+    value: 'TAMBACOUNDA',
+    label: 'Tambacounda',
+    region: 'Régions',
+    description: 'Capitale du fleuve Sénégal',
+    delayLabel: '4 à 7 jours',
+    flag: '🇸🇳',
+    isLocal: false,
+  },
+  {
+    value: 'KOLDA',
+    label: 'Kolda',
+    region: 'Régions',
+    description: 'Capitale de la Haute Casamance',
+    delayLabel: '5 à 8 jours',
+    flag: '🇸🇳',
+    isLocal: false,
+  },
+  {
+    value: 'LOUGA',
+    label: 'Louga',
+    region: 'Régions',
+    description: 'Capitale du Louga',
+    delayLabel: '3 à 5 jours',
+    flag: '🇸🇳',
+    isLocal: false,
+  },
+  {
+    value: 'FATICK',
+    label: 'Fatick',
+    region: 'Régions',
+    description: 'Capitale du Sine-Saloum',
+    delayLabel: '4 à 6 jours',
+    flag: '🇸🇳',
+    isLocal: false,
+  },
+  {
+    value: 'KEDEOUGOU',
+    label: 'Kédougou',
+    region: 'Régions',
+    description: 'Capitale de l\'Est, proche des parcs nationaux',
+    delayLabel: '5 à 8 jours',
+    flag: '🇸🇳',
+    isLocal: false,
+  },
+  {
+    value: 'MATAM',
+    label: 'Matam',
+    region: 'Régions',
+    description: 'Capitale du Fouta Toro',
+    delayLabel: '4 à 7 jours',
+    flag: '🇸🇳',
+    isLocal: false,
+  },
+  {
+    value: 'SEDHIOU',
+    label: 'Sédhiou',
+    region: 'Régions',
+    description: 'Capitale de la Basse Casamance',
+    delayLabel: '5 à 8 jours',
+    flag: '🇸🇳',
+    isLocal: false,
+  },
+];
+
+// Libellés — inclut les anciennes destinations Congo pour l'historique des commandes
+export const DESTINATION_LABELS = {
+  SENEGAL: 'Dakar',
+  ...Object.fromEntries(DESTINATIONS.map((d) => [d.value, d.label])),
+  // Legacy — commandes passées avant la refonte
+  CONGO_EXPRESS: 'Congo — Express',
+  CONGO_GROUPAGE: 'Congo — Groupage',
+};
+
+export function getDestination(value) {
+  return DESTINATIONS.find((d) => d.value === value) || null;
+}
+
+export function getDestinationLabel(value) {
+  return DESTINATION_LABELS[value] || value || '';
+}
+
+// Destinations où le paiement à la livraison est autorisé
+const LOCAL_DESTINATION_VALUES = new Set(
+  DESTINATIONS.filter((d) => d.isLocal).map((d) => d.value)
+);
+
+export function isLocalDestination(value) {
+  return LOCAL_DESTINATION_VALUES.has(value);
+}
+
+// Groupes pour l'affichage du select (ordre d'affichage)
+export const DESTINATION_REGIONS = [...new Set(DESTINATIONS.map((d) => d.region))];
+
+// ============================================================
+// Indicatifs téléphoniques internationaux (avec drapeaux)
+// ============================================================
+export const PHONE_CODES = [
+  { dial: '+221', country: 'Sénégal',        flag: '🇸🇳' },
+  { dial: '+225', country: "Côte d'Ivoire",  flag: '🇨🇮' },
+  { dial: '+223', country: 'Mali',           flag: '🇲🇱' },
+  { dial: '+224', country: 'Guinée',         flag: '🇬🇳' },
+  { dial: '+229', country: 'Bénin',          flag: '🇧🇯' },
+  { dial: '+228', country: 'Togo',           flag: '🇹🇬' },
+  { dial: '+226', country: 'Burkina Faso',   flag: '🇧🇫' },
+  { dial: '+227', country: 'Niger',          flag: '🇳🇪' },
+  { dial: '+237', country: 'Cameroun',       flag: '🇨🇲' },
+  { dial: '+241', country: 'Gabon',          flag: '🇬🇦' },
+  { dial: '+242', country: 'Congo',          flag: '🇨🇬' },
+  { dial: '+33',  country: 'France',         flag: '🇫🇷' },
+  { dial: '+32',  country: 'Belgique',       flag: '🇧🇪' },
+  { dial: '+41',  country: 'Suisse',         flag: '🇨🇭' },
+  { dial: '+44',  country: 'Royaume-Uni',    flag: '🇬🇧' },
+  { dial: '+1',   country: 'États-Unis / Canada', flag: '🇺🇸' },
+];
+
+/**
+ * Décompose un numéro complet en { dial, national }.
+ * Essaie de matcher le plus long indicatif connu, sinon retourne +221.
+ */
+export function splitPhone(phone) {
+  const raw = String(phone || '').trim();
+  if (!raw) return { dial: '+221', national: '' };
+
+  const sorted = [...PHONE_CODES].sort((a, b) => b.dial.length - a.dial.length);
+  for (const { dial } of sorted) {
+    if (raw.startsWith(dial)) {
+      return { dial, national: raw.slice(dial.length).replace(/\D/g, '') };
+    }
+  }
+  // Numéro local sans indicatif → on suppose le Sénégal
+  const digits = raw.replace(/\D/g, '');
+  if (digits.startsWith('221') && digits.length > 9) {
+    return { dial: '+221', national: digits.slice(3) };
+  }
+  return { dial: '+221', national: digits };
+}
+
+/** Compose indicatif + numéro national en un seul numéro international. */
+export function joinPhone(dial, national) {
+  const digits = String(national || '').replace(/\D/g, '');
+  return digits ? `${dial}${digits}` : '';
+}
+
+/**
+ * Détecte l'indicatif probable du visiteur via navigator.language
+ * (ex: "fr-SN" → +221, "fr-CI" → +225). Retourne null si inconnu.
+ */
+export function detectDialCode() {
+  if (typeof navigator === 'undefined' || !navigator.language) return null;
+  const region = navigator.language.split('-')[1]?.toUpperCase();
+  if (!region) return null;
+  // Correspondance région ISO → indicatif (table explicite, plus fiable)
+  const REGION_TO_DIAL = {
+    SN: '+221', CI: '+225', ML: '+223', GN: '+224', BJ: '+229',
+    TG: '+228', BF: '+226', NE: '+227', CM: '+237', GA: '+241',
+    CG: '+242', FR: '+33', BE: '+32', CH: '+41', GB: '+44',
+    US: '+1', CA: '+1',
+  };
+  return REGION_TO_DIAL[region] || null;
+}
+
+/**
+ * Formate un numéro national pour l'affichage : groupes de 2 chiffres
+ * séparés par des espaces (ex: "771234567" → "77 12 34 56 7").
+ * Les chiffres seuls sont conservés pour le stockage.
+ */
+export function formatPhoneNational(value) {
+  const digits = String(value || '').replace(/\D/g, '').slice(0, 15);
+  return digits.replace(/(\d{2})(?=\d)/g, '$1 ');
+}

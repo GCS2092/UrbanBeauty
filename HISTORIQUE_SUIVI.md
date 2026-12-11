@@ -1,6 +1,6 @@
 ﻿# Historique de suivi — UrbanBeauty vs Cahier des charges v2/v3
 
-**Dernière mise à jour :** 10 juin 2026 (session conformité complète)  
+**Dernière mise à jour :** 11 décembre 2026 (réservation panier + refonte destinations)  
 **Référence :** `cahierDeCharge2`, `ANALYSE_CDC2_VS_PROJET.md`
 
 ---
@@ -24,6 +24,33 @@
 | **Avoirs** | API `CreditNote` format `AV-{CODE}-{AAAA}-{NNNN}` |
 | **UI admin** | Page Boutiques, filtre boutique Dashboard/Commandes/Factures |
 | **Paramètres** | `reservation_expiry_hours` (défaut 24h) |
+
+---
+
+## Livré — session 11 décembre 2026
+
+### Réservation panier avec durée de vie (style vente privée)
+
+| Élément | Détail |
+|--------|--------|
+| **Produit** | `Product.reservationMinutes` (null = panier classique) |
+| **Panier** | `CartItem.expiresAt`, `reservedQty`, `reminderSentAt` — migration `20261211000000_cart_reservation_ttl` |
+| **Stock** | Réservation via `reservedStock` existant ; libération au retrait/expiration/commande |
+| **Cron** | `cart-reservation.job.js` chaque minute : expiration + libération + emails |
+| **Emails** | Rappel ~5 min avant expiration + email "réservation expirée" (clients connectés uniquement) |
+| **Commande** | Conversion réservation panier → commande avant `checkStock` (pas de double comptage, articles conservés si échec) |
+| **UI** | Countdown panier (orange < 5 min, rouge < 2 min), badge fiche produit, champ admin + vendeur |
+
+### Refonte destinations & formulaires checkout
+
+| Élément | Détail |
+|--------|--------|
+| **Destinations** | Congo Express/Groupage retirés ; 19 villes/régions SN avec délai estimé (`utils/destinations.js`) |
+| **Paiement** | COD uniquement Dakar et environs ; Mobile Money intégral pour les autres zones |
+| **Téléphone** | Select indicatif avec drapeaux (~17 pays), `default_country_code` des settings |
+| **Nom** | Champs Prénom/Nom séparés au checkout (recombinés pour la commande) |
+| **Admin** | Filtre destinations dynamique ; champs Congo retirés des paramètres |
+| **Legacy** | Libellés CONGO conservés pour l'historique des commandes |
 
 ---
 
@@ -82,3 +109,6 @@ npx prisma generate
 |------|--------|
 | 2026-06-03 | Fondations : réservations, transactions, factures, audit |
 | 2026-06-10 | Multi-boutiques, expiration réservations, WhatsApp admin, transferts, avoirs |
+| 2026-12-11 | Réservation panier TTL + emails rappel, refonte destinations SN, checkout (prénom/nom, indicatifs) |
+| 2026-12-11 | Checkout : détection indicatif + formatage numéro, placeholders guides ; panier : plafonds quantité (20/article, 100 total), alerte stock faible, cron nettoyage paniers orphelins (>30 j) |
+| 2026-12-11 | Réservation panier : réglage global `cart_reservation_default_minutes` (AdminSettings), page admin `/admin/cart-reservations` (liste, prolonger +15 min, libérer le stock) |

@@ -54,6 +54,12 @@ export const adminApi = {
   cancelStockTransfer:    (id, reason) =>
     api.patch(`/api/admin/stock-transfers/${id}/cancel`, { reason }),
 
+  // ── Réservations panier (TTL) ────────────────────────────────────
+  getCartReservations:    ()         => api.get('/api/admin/cart-reservations'),
+  releaseCartReservation: (itemId)  => api.post(`/api/admin/cart-reservations/${itemId}/release`),
+  extendCartReservation:  (itemId, minutes) =>
+    api.post(`/api/admin/cart-reservations/${itemId}/extend`, { minutes }),
+
   // ── Autres ───────────────────────────────────────────────────────
   getAuditLogs: (params) => api.get('/api/admin/audit', { params }),
   getStores:    ()       => api.get('/api/admin/stores'),

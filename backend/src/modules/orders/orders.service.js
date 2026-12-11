@@ -7,7 +7,7 @@ const {
   buildPaginationResponse,
   applyDateRangeFilter,
 } = require('../../utils/pagination.utils');
-const { checkStock, reserveStockItems } = require('../products/stock.service');
+const { checkStock, reserveStockItems, releaseReservation } = require('../products/stock.service');
 const { logAudit } = require('../../services/audit.service');
 const { changeOrderStatusAtomic } = require('./order-fulfillment.service');
 const {
@@ -20,7 +20,7 @@ const { getSettings } = require('../settings/settings.service');
 const { notifyOrderConfirmed, notifyOrderStatus, notifyAdmins } = require('../../services/notification.service');
 const { buildInvoicePdf } = require('../invoices/invoice-pdf.service');
 const { isValidPhone } = require('../../utils/phone.utils');
-const { getShippingCost, computeOrderTotal } = require('../../utils/shipping.utils');
+const { getShippingCost, computeOrderTotal, isLocalDestination } = require('../../utils/shipping.utils');
 
 // ✅ URL du frontend — utilise la variable réellement configurée sur Render.
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:5173';
@@ -37,14 +37,15 @@ function sanitizeAttribution(attribution) {
 }
 
 // ─── Destinations locales (paiement à la livraison autorisé) ─────────────────
-const LOCAL_DESTINATIONS = ['SENEGAL'];
+// Voir LOCAL_DESTINATIONS dans utils/shipping.utils.js (Dakar et environs)
 
 // ─── Validation cohérence paiement / destination ──────────────────────────────
 function validatePaymentDestination(paymentMethod, destination) {
-  const isLocal = !destination || LOCAL_DESTINATIONS.includes(destination);
+  // Destination absente → compatibilité ascendante (traitée comme locale)
+  const isLocal = !destination || isLocalDestination(destination);
   if (!isLocal && paymentMethod === 'CASH_ON_DELIVERY') {
     const error = new Error(
-      'Le paiement à la livraison n\'est pas disponible pour les commandes internationales. ' +
+      'Le paiement à la livraison n\'est pas disponible pour cette destination. ' +
       'Veuillez choisir Mobile Money.'
     );
     error.status = 400;
@@ -99,6 +100,48 @@ function sendEmailAsync(mailOptions, orderId = null) {
         link: '/admin/orders',
       }).catch(() => {});
     });
+}
+
+// ✅ Convertit les réservations panier (expiresAt) en réservation commande :
+// libère le stock réservé par le panier pour ces articles, afin que la
+// réservation de la commande (reserveStockItems plus bas) ne soit pas bloquée
+// par la réservation que le client détient déjà. Les articles RESTENT dans le
+// panier : si la commande échoue plus tard (coupon invalide, etc.), le client
+// ne perd rien — clearCart s'occupe du nettoyage après succès.
+async function releaseCartReservationsForOrder(payload, userId) {
+  const cartItemIds = Array.isArray(payload.cartItemIds)
+    ? payload.cartItemIds.filter((id) => typeof id === 'string')
+    : [];
+  if (!cartItemIds.length) return;
+
+  const anonymousId = typeof payload.anonymousId === 'string' ? payload.anonymousId : null;
+  const cart = userId
+    ? await prisma.cart.findFirst({ where: { userId }, select: { id: true } })
+    : anonymousId
+      ? await prisma.cart.findUnique({ where: { anonymousId }, select: { id: true } })
+      : null;
+  if (!cart) return;
+
+  const items = await prisma.cartItem.findMany({
+    where: { id: { in: cartItemIds }, cartId: cart.id, reservedQty: { gt: 0 } },
+    select: { id: true, productId: true, variantId: true, reservedQty: true },
+  });
+  if (!items.length) return;
+
+  await prisma.$transaction(async (tx) => {
+    await releaseReservation(
+      tx,
+      items.map((i) => ({
+        productId: i.productId,
+        variantId: i.variantId,
+        quantity: i.reservedQty,
+      }))
+    );
+    await tx.cartItem.updateMany({
+      where: { id: { in: items.map((i) => i.id) } },
+      data: { reservedQty: 0, expiresAt: null, reminderSentAt: null },
+    });
+  });
 }
 
 // ─── Génère un numéro de commande garanti unique ──────────────────────────────
@@ -227,6 +270,10 @@ async function createOrder(payload, user, ip = null) {
       throw error;
     }
   }
+
+  // Libère les réservations panier de ce client AVANT le contrôle de stock,
+  // pour que sa propre réservation ne bloque pas sa commande.
+  await releaseCartReservationsForOrder(payload, user?.id || null);
 
   const stockErrors = await checkStock(trustedItems);
   if (stockErrors.length > 0) {

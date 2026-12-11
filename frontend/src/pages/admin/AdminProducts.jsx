@@ -609,6 +609,7 @@ export default function AdminProducts() {
     price: "",
     comparePrice: "",
     purchasePrice: "",
+    reservationMinutes: "",
     stock: "",
     categoryId: "",
     storeId: "", // ← NOUVEAU
@@ -727,6 +728,7 @@ export default function AdminProducts() {
       price: p.price,
       comparePrice: p.comparePrice || "",
       purchasePrice: p.purchasePrice || "",
+      reservationMinutes: p.reservationMinutes || "",
       stock: p.stock,
       categoryId: p.categoryId || "",
       storeId: p.storeId || "", // ← NOUVEAU
@@ -816,6 +818,8 @@ export default function AdminProducts() {
       comparePrice: form.comparePrice ? Number(form.comparePrice) : null,
       purchasePrice:
         form.purchasePrice !== "" ? Number(form.purchasePrice) : null,
+      reservationMinutes:
+        form.reservationMinutes !== "" ? Number(form.reservationMinutes) : null,
       stock: totalVariantStock,
       categoryId: form.categoryId,
       supplierId: form.supplierId || null,
@@ -1343,6 +1347,30 @@ export default function AdminProducts() {
                     className={inputClass("comparePrice")}
                   />
                 </div>
+              </div>
+
+              {/* Durée de réservation panier */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  ⏱ Durée de réservation panier (minutes){" "}
+                  <span className="text-gray-400 text-xs font-normal">
+                    (optionnel — vide = pas de réservation)
+                  </span>
+                </label>
+                <input
+                  type="number"
+                  name="reservationMinutes"
+                  value={form.reservationMinutes}
+                  onChange={handleChange}
+                  min="1"
+                  placeholder="ex : 20"
+                  className={inputClass("reservationMinutes")}
+                />
+                <p className="text-xs text-gray-400 mt-1">
+                  Si renseigné, le stock est bloqué pour le client pendant ce
+                  délai après l'ajout au panier (style vente privée). Un email
+                  de rappel est envoyé avant expiration.
+                </p>
               </div>
 
               {/* Prix achat */}

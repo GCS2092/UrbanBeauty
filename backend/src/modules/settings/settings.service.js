@@ -18,6 +18,9 @@ const DEFAULT_SETTINGS = {
   free_delivery_threshold: '50000',
   reservation_expiry_hours: '24',
   default_country_code: '+221',
+  // Durée de réservation panier par défaut (minutes) — '' = désactivé.
+  // S'applique aux produits sans reservationMinutes propre.
+  cart_reservation_default_minutes: '',
   // Livraison Congo
   congo_express_rate: '15000',
   congo_groupage_rate: '8000',

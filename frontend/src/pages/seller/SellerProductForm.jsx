@@ -20,6 +20,7 @@ export default function SellerProductForm() {
     categoryId: '',
     purchasePrice: '',
     lowStockAlert: '5',
+    reservationMinutes: '',
     isActive: true,
     status: 'DRAFT'
   });
@@ -60,6 +61,7 @@ export default function SellerProductForm() {
           categoryId: product.categoryId,
           purchasePrice: product.purchasePrice || '',
           lowStockAlert: product.lowStockAlert || '5',
+          reservationMinutes: product.reservationMinutes || '',
           isActive: product.isActive,
           status: product.status
         });
@@ -145,6 +147,7 @@ export default function SellerProductForm() {
       stock: parseInt(formData.stock),
       purchasePrice: formData.purchasePrice ? parseInt(formData.purchasePrice) : null,
       lowStockAlert: parseInt(formData.lowStockAlert),
+      reservationMinutes: formData.reservationMinutes ? parseInt(formData.reservationMinutes) : null,
       images: images.map((img, idx) => ({
         url: img.url,
         publicId: img.publicId,
@@ -348,6 +351,25 @@ export default function SellerProductForm() {
                 placeholder="ex: 5"
               />
             </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-stone-700 mb-1">
+              ⏱ Durée de réservation panier (minutes)
+            </label>
+            <input
+              type="number"
+              name="reservationMinutes"
+              value={formData.reservationMinutes}
+              onChange={handleChange}
+              min="1"
+              className="w-full border border-stone-200 rounded-lg px-4 py-2.5 sm:py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
+              placeholder="ex: 20 — vide = pas de réservation"
+            />
+            <p className="text-xs text-stone-400 mt-1">
+              Si renseigné, le stock est bloqué pour le client pendant ce délai
+              après l'ajout au panier.
+            </p>
           </div>
         </div>
 

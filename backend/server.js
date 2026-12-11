@@ -7,6 +7,11 @@ const {
 } = require('./src/jobs/reservation-expiration.job');
 
 const { checkLowStockAndNotify } = require('./src/jobs/stock-alert.job');
+const {
+  expireCartReservations,
+  sendCartReservationReminders,
+  cleanupStaleCarts,
+} = require('./src/jobs/cart-reservation.job');
 
 const { collectReportData } = require('./src/modules/reports/report.service');
 const { buildReportPdf } = require('./src/modules/reports/report-pdf.service');
@@ -53,6 +58,39 @@ cron.schedule('0 */6 * * *', async () => {
       '[cron] Erreur alertes expiration:',
       err.message
     );
+  }
+});
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Réservations panier (expiresAt) — expiration + emails rappel, chaque minute
+// ─────────────────────────────────────────────────────────────────────────────
+
+cron.schedule('* * * * *', async () => {
+  try {
+    const expired = await expireCartReservations();
+    if (expired.expired > 0) {
+      console.log(`[cron] ${expired.expired} article(s) de panier expiré(s) — stock libéré`);
+    }
+    await sendCartReservationReminders();
+  } catch (err) {
+    console.error('[cron] Erreur réservations panier:', err.message);
+  }
+});
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Nettoyage paniers orphelins (invités > 30 jours) — tous les jours à 03h30
+// ─────────────────────────────────────────────────────────────────────────────
+
+cron.schedule('30 3 * * *', async () => {
+  try {
+    const result = await cleanupStaleCarts();
+    if (result.cleaned > 0) {
+      console.log(`[cron] ${result.cleaned} panier(s) orphelin(s) nettoyé(s)`);
+    }
+  } catch (err) {
+    console.error('[cron] Erreur nettoyage paniers:', err.message);
   }
 });
 

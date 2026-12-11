@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Package, ShoppingBag,
   Tag, Ticket, Users, LogOut, Menu, X, Sparkles,
   CreditCard, Settings, BookOpen, FileText, Shield, Store,
-  ArrowRightLeft, FileSpreadsheet, Truck
+  ArrowRightLeft, FileSpreadsheet, Truck, Timer
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import useAuthStore from '../../store/authStore';
@@ -13,6 +13,7 @@ const allLinks = [
   { to: '/admin',                 label: 'Dashboard',       icon: LayoutDashboard, end: true,  adminOnly: false },
   { to: '/admin/products',        label: 'Produits',        icon: Package,                     adminOnly: false },
   { to: '/admin/orders',          label: 'Commandes',       icon: ShoppingBag,                 adminOnly: false },
+  { to: '/admin/cart-reservations', label: 'Réservations',  icon: Timer,                       adminOnly: true  }, // libération de stock = action admin
   { to: '/admin/payments',        label: 'Paiements',       icon: CreditCard,                  adminOnly: false },
   { to: '/admin/accounting',      label: 'Comptabilité',    icon: BookOpen,                    adminOnly: false },
   { to: '/admin/invoices',        label: 'Factures',        icon: FileText,                    adminOnly: false },

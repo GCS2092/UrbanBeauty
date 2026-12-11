@@ -1088,6 +1088,123 @@ function buildAdminNewOrderEmail({
 }
 
 // ============================================================
+// 10. RAPPEL RÉSERVATION PANIER — avant expiration
+// ============================================================
+function buildCartReminderEmail({
+  customerName, items = [], expiresAt, cartUrl = '',
+  storeName = 'UrbanBeauty', storeCode = 'SONSHOP',
+}) {
+  const C = getTheme(storeCode);
+  const expiryLabel = expiresAt
+    ? new Date(expiresAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+    : null;
+
+  const itemsRows = items.map((i) => `
+    <tr>
+      <td style="padding:10px 0;border-bottom:1px solid ${C.border};">
+        <div style="font-size:13px;font-weight:700;color:${C.text};">
+          ${i.productName}${i.variantLabel ? ` (${i.variantLabel})` : ''} × ${i.quantity}
+        </div>
+        <div style="font-size:11px;color:${C.textLight};margin-top:3px;">
+          ${Number(i.price || 0).toLocaleString('fr-FR')} FCFA / unité
+        </div>
+      </td>
+      <td style="padding:10px 0;border-bottom:1px solid ${C.border};text-align:right;vertical-align:top;">
+        <div style="font-size:13px;font-weight:800;color:${C.navy};white-space:nowrap;">
+          ${Number((i.price || 0) * i.quantity).toLocaleString('fr-FR')} FCFA
+        </div>
+      </td>
+    </tr>`).join('');
+
+  const body = `
+    <h1 style="margin:0 0 6px;font-size:22px;font-weight:800;color:${C.navy};">
+      ⏰ Votre réservation expire bientôt
+    </h1>
+    <p style="margin:0 0 20px;font-size:14px;color:${C.textLight};">
+      Bonjour <strong style="color:${C.text};">${customerName || 'cher(e) client(e)'}</strong>,<br/>
+      Les articles suivants sont <strong>réservés pour vous</strong> dans votre panier.
+      Passez votre commande avant la fin du décompte pour ne pas les perdre.
+    </p>
+
+    <div style="margin:20px 0;background:#fff8e1;border:1px solid #ffe082;border-radius:8px;padding:14px 18px;">
+      <p style="margin:0;font-size:13px;font-weight:700;color:${C.warning};">
+        ⏱️ Expiration${expiryLabel ? ` à ${expiryLabel}` : ' imminente'}
+      </p>
+      <p style="margin:6px 0 0;font-size:12px;color:${C.warning};line-height:1.6;">
+        Passé ce délai, les articles seront remis en vente automatiquement.
+      </p>
+    </div>
+
+    <table width="100%" cellpadding="0" cellspacing="0"
+      style="background:${C.offWhite};border-radius:8px;border:1px solid ${C.border};padding:0 16px;overflow:hidden;">
+      ${itemsRows}
+    </table>
+
+    ${divider(C.border)}
+
+    ${cartUrl ? cta('Finaliser ma commande', cartUrl, C.primary) : ''}
+
+    ${signature(storeName, C)}
+  `;
+
+  return {
+    subject: `⏰ Votre réservation expire bientôt — ${storeName}`,
+    html: layout(body, 'Vos articles réservés expirent bientôt — finalisez votre commande.', storeName, storeCode),
+  };
+}
+
+// ============================================================
+// 11. RÉSERVATION PANIER EXPIRÉE — stock libéré
+// ============================================================
+function buildCartExpiredEmail({
+  customerName, items = [], cartUrl = '',
+  storeName = 'UrbanBeauty', storeCode = 'SONSHOP',
+}) {
+  const C = getTheme(storeCode);
+
+  const itemsRows = items.map((i) => `
+    <tr>
+      <td style="padding:10px 0;border-bottom:1px solid ${C.border};">
+        <div style="font-size:13px;font-weight:700;color:${C.text};">
+          ${i.productName}${i.variantLabel ? ` (${i.variantLabel})` : ''} × ${i.quantity}
+        </div>
+      </td>
+    </tr>`).join('');
+
+  const body = `
+    <h1 style="margin:0 0 6px;font-size:22px;font-weight:800;color:${C.navy};">
+      Votre réservation a expiré
+    </h1>
+    <p style="margin:0 0 20px;font-size:14px;color:${C.textLight};">
+      Bonjour <strong style="color:${C.text};">${customerName || 'cher(e) client(e)'}</strong>,<br/>
+      Le temps imparti pour finaliser votre commande est écoulé. Les articles
+      suivants ont été retirés de votre panier et remis en vente.
+    </p>
+
+    <table width="100%" cellpadding="0" cellspacing="0"
+      style="background:${C.offWhite};border-radius:8px;border:1px solid ${C.border};padding:0 16px;overflow:hidden;">
+      ${itemsRows}
+    </table>
+
+    ${divider(C.border)}
+
+    <p style="margin:0 0 20px;font-size:13px;color:${C.text};line-height:1.6;">
+      Si un article vous intéresse toujours, il est peut-être encore disponible —
+      reconnectez-vous vite pour le remettre dans votre panier.
+    </p>
+
+    ${cartUrl ? cta('Voir ma boutique', cartUrl, C.primary) : ''}
+
+    ${signature(storeName, C)}
+  `;
+
+  return {
+    subject: `Votre réservation a expiré — ${storeName}`,
+    html: layout(body, 'Votre réservation panier a expiré — les articles sont de nouveau disponibles.', storeName, storeCode),
+  };
+}
+
+// ============================================================
 // EXPORTS
 // ============================================================
 module.exports = {
@@ -1100,4 +1217,6 @@ module.exports = {
   buildOtpEmail,
   buildStockAlertEmail,
   buildAdminNewOrderEmail,   // ← ajouté
+  buildCartReminderEmail,
+  buildCartExpiredEmail,
 };

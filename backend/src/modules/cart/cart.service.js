@@ -1,4 +1,60 @@
 const prisma = require('../../config/database');
+const { reserveStockItems, releaseReservation } = require('../products/stock.service');
+
+// Plafonds anti-erreur de saisie (ex. "100" tapé au lieu de "1")
+const MAX_ITEM_QUANTITY = 20;
+const MAX_CART_TOTAL_QUANTITY = 100;
+
+function reservationExpiry(minutes) {
+  return new Date(Date.now() + minutes * 60 * 1000);
+}
+
+// Réglage global : appliqué aux produits sans reservationMinutes propre.
+// Vide ou invalide → pas de réservation (comportement panier classique).
+async function getDefaultReservationMinutes() {
+  const row = await prisma.setting.findUnique({
+    where: { key: 'cart_reservation_default_minutes' },
+  });
+  const minutes = parseInt(row?.value, 10);
+  return Number.isFinite(minutes) && minutes > 0 ? minutes : null;
+}
+
+async function getReservationMinutes(productId, variantId) {
+  let productMinutes = null;
+  if (variantId) {
+    const variant = await prisma.productVariant.findUnique({
+      where: { id: variantId },
+      select: { product: { select: { reservationMinutes: true } } },
+    });
+    productMinutes = variant?.product?.reservationMinutes ?? null;
+  } else {
+    const product = await prisma.product.findUnique({
+      where: { id: productId },
+      select: { reservationMinutes: true },
+    });
+    productMinutes = product?.reservationMinutes ?? null;
+  }
+  // La valeur propre au produit prime ; sinon repli sur le réglage global.
+  return productMinutes ?? (await getDefaultReservationMinutes());
+}
+
+// ✅ Ajuste reservedStock pour qu'il reflète exactement item.reservedQty.
+// delta > 0 → réserve, delta < 0 → libère. Les quantités réservées sont
+// toujours ≤ quantité demandée, déjà validée par getAvailableStock.
+async function syncReservation(item, targetReservedQty) {
+  const delta = targetReservedQty - (item.reservedQty || 0);
+  if (delta === 0) return;
+  const stockItem = {
+    productId: item.productId,
+    variantId: item.variantId || null,
+    quantity: Math.abs(delta),
+  };
+  if (delta > 0) {
+    await reserveStockItems(prisma, [stockItem]);
+  } else {
+    await releaseReservation(prisma, [stockItem]);
+  }
+}
 
 async function mergeGuestCart(userId, anonymousId) {
   const guestCart = await prisma.cart.findUnique({ where: { anonymousId }, include: { items: true } });
@@ -11,6 +67,9 @@ async function mergeGuestCart(userId, anonymousId) {
     userCart = await prisma.cart.create({ data: { userId } });
   }
 
+  // ✅ Les quantités réservées du panier invité sont déjà comptées dans
+  // reservedStock : on transfère reservedQty/expiresAt sans re-réserver,
+  // puis on supprime les items invités sans libérer le stock.
   await Promise.all(
     guestCart.items.map(async (item) => {
       const existingItem = await prisma.cartItem.findFirst({
@@ -22,9 +81,18 @@ async function mergeGuestCart(userId, anonymousId) {
       });
 
       if (existingItem) {
+        const mergedReservedQty = (existingItem.reservedQty || 0) + (item.reservedQty || 0);
+        const expiresCandidates = [existingItem.expiresAt, item.expiresAt].filter(Boolean);
+        const expiresAt = expiresCandidates.length
+          ? new Date(Math.max(...expiresCandidates.map((d) => new Date(d).getTime())))
+          : null;
         return prisma.cartItem.update({
           where: { id: existingItem.id },
-          data: { quantity: existingItem.quantity + item.quantity },
+          data: {
+            quantity: existingItem.quantity + item.quantity,
+            reservedQty: mergedReservedQty,
+            expiresAt,
+          },
         });
       }
       return prisma.cartItem.create({
@@ -33,6 +101,9 @@ async function mergeGuestCart(userId, anonymousId) {
           productId: item.productId,
           variantId: item.variantId,
           quantity: item.quantity,
+          reservedQty: item.reservedQty || 0,
+          expiresAt: item.expiresAt || null,
+          reminderSentAt: item.reminderSentAt || null,
         },
       });
     })
@@ -76,7 +147,7 @@ async function findOrCreateCart({ userId, anonymousId }) {
 
 async function getCart(query) {
   const cart = await findOrCreateCart(query);
-  return prisma.cart.findUnique({
+  const result = await prisma.cart.findUnique({
     where: { id: cart.id },
     include: {
       items: {
@@ -90,6 +161,7 @@ async function getCart(query) {
               comparePrice: true,
               stock: true,
               reservedStock: true,
+              reservationMinutes: true,
               images: { where: { isMain: true }, take: 1 },
             },
           },
@@ -98,6 +170,16 @@ async function getCart(query) {
       },
     },
   });
+
+  // Masque les articles expirés : le cron les supprime et libère le stock,
+  // mais on les cache immédiatement côté affichage.
+  const now = Date.now();
+  return {
+    ...result,
+    items: (result?.items || []).filter(
+      (item) => !item.expiresAt || new Date(item.expiresAt).getTime() > now
+    ),
+  };
 }
 
 async function getAvailableStock(productId, variantId) {
@@ -126,11 +208,13 @@ async function getAvailableStock(productId, variantId) {
   return product.stock - product.reservedStock;
 }
 
-// ✅ Rejette les quantités non entières, négatives ou nulles.
+// ✅ Rejette les quantités non entières, négatives, nulles ou déraisonnables.
 // Piège classique évité ici : `data.quantity || 1` laissait passer -5 (car -5 est "truthy" en JS).
 function assertValidQuantity(quantity) {
-  if (!Number.isInteger(quantity) || quantity < 1) {
-    const error = new Error('Quantité invalide.');
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_ITEM_QUANTITY) {
+    const error = new Error(
+      `Quantité invalide (1 à ${MAX_ITEM_QUANTITY} par article).`
+    );
     error.status = 400;
     throw error;
   }
@@ -165,19 +249,50 @@ async function addItem(data) {
   });
 
   const requestedQuantity = (existingItem?.quantity || 0) + quantity;
-  const available = await getAvailableStock(data.productId, data.variantId);
+  // La réservation déjà détenue par ce client ne doit pas compter
+  // contre lui-même dans le calcul du stock disponible.
+  const ownReserved = existingItem?.reservedQty || 0;
+  const available = (await getAvailableStock(data.productId, data.variantId)) + ownReserved;
   if (requestedQuantity > available) {
     const error = new Error(`Stock insuffisant. ${available} disponible(s).`);
     error.status = 400;
     throw error;
   }
 
+  // Plafond total du panier (tous articles confondus)
+  const siblings = await prisma.cartItem.findMany({
+    where: { cartId: cart.id, id: { not: existingItem?.id || '' } },
+    select: { quantity: true },
+  });
+  const cartTotal = siblings.reduce((sum, i) => sum + i.quantity, 0) + requestedQuantity;
+  if (cartTotal > MAX_CART_TOTAL_QUANTITY) {
+    const error = new Error(
+      `Panier trop volumineux (maximum ${MAX_CART_TOTAL_QUANTITY} articles au total).`
+    );
+    error.status = 400;
+    throw error;
+  }
+
+  const reservationMinutes = await getReservationMinutes(data.productId, data.variantId);
+  const expiresAt = reservationMinutes ? reservationExpiry(reservationMinutes) : null;
+
   if (existingItem) {
+    const targetReservedQty = reservationMinutes ? requestedQuantity : 0;
+    await syncReservation(existingItem, targetReservedQty);
     return prisma.cartItem.update({
       where: { id: existingItem.id },
-      data: { quantity: existingItem.quantity + quantity },
+      data: {
+        quantity: requestedQuantity,
+        reservedQty: targetReservedQty,
+        expiresAt,
+        reminderSentAt: null,
+      },
     });
   }
+
+  const newItem = { productId: data.productId, variantId: data.variantId || null, reservedQty: 0 };
+  const targetReservedQty = reservationMinutes ? quantity : 0;
+  await syncReservation(newItem, targetReservedQty);
 
   return prisma.cartItem.create({
     data: {
@@ -185,6 +300,8 @@ async function addItem(data) {
       productId: data.productId,
       variantId: data.variantId,
       quantity,
+      reservedQty: targetReservedQty,
+      expiresAt,
     },
   });
 }
@@ -194,27 +311,153 @@ async function updateItem(itemId, data, owner) {
 
   const item = await getOwnedCartItem(itemId, owner);
 
-  const available = await getAvailableStock(item.productId, item.variantId);
+  const ownReserved = item.reservedQty || 0;
+  const available = (await getAvailableStock(item.productId, item.variantId)) + ownReserved;
   if (data.quantity > available) {
     const error = new Error(`Stock insuffisant. ${available} disponible(s).`);
     error.status = 400;
     throw error;
   }
 
+  // Plafond total du panier
+  const siblings = await prisma.cartItem.findMany({
+    where: { cartId: item.cartId, id: { not: item.id } },
+    select: { quantity: true },
+  });
+  const cartTotal = siblings.reduce((sum, i) => sum + i.quantity, 0) + data.quantity;
+  if (cartTotal > MAX_CART_TOTAL_QUANTITY) {
+    const error = new Error(
+      `Panier trop volumineux (maximum ${MAX_CART_TOTAL_QUANTITY} articles au total).`
+    );
+    error.status = 400;
+    throw error;
+  }
+
+  const reservationMinutes = await getReservationMinutes(item.productId, item.variantId);
+  const targetReservedQty = reservationMinutes ? data.quantity : 0;
+  await syncReservation(item, targetReservedQty);
+
   return prisma.cartItem.update({
     where: { id: itemId },
-    data: { quantity: data.quantity },
+    data: {
+      quantity: data.quantity,
+      reservedQty: targetReservedQty,
+      expiresAt: reservationMinutes ? reservationExpiry(reservationMinutes) : null,
+      reminderSentAt: null,
+    },
   });
 }
 
 async function removeItem(itemId, owner) {
-  await getOwnedCartItem(itemId, owner);
+  const item = await getOwnedCartItem(itemId, owner);
+  if (item.reservedQty > 0) {
+    await releaseReservation(prisma, [
+      { productId: item.productId, variantId: item.variantId, quantity: item.reservedQty },
+    ]);
+  }
   return prisma.cartItem.delete({ where: { id: itemId } });
 }
 
 async function clearCart(query) {
   const cart = await findOrCreateCart(query);
+  const reservedItems = await prisma.cartItem.findMany({
+    where: { cartId: cart.id, reservedQty: { gt: 0 } },
+    select: { productId: true, variantId: true, reservedQty: true },
+  });
+  if (reservedItems.length > 0) {
+    await releaseReservation(
+      prisma,
+      reservedItems.map((i) => ({ productId: i.productId, variantId: i.variantId, quantity: i.reservedQty }))
+    );
+  }
   await prisma.cartItem.deleteMany({ where: { cartId: cart.id } });
+}
+
+// ─── Administration : réservations panier actives ────────────────────────────
+
+async function listActiveReservations(storeIds) {
+  return prisma.cartItem.findMany({
+    where: {
+      expiresAt: { gt: new Date() },
+      ...(storeIds?.length ? { product: { storeId: { in: storeIds } } } : {}),
+    },
+    include: {
+      cart: {
+        include: {
+          user: {
+            select: { id: true, firstName: true, lastName: true, email: true, phone: true },
+          },
+        },
+      },
+      product: {
+        select: {
+          id: true,
+          name: true,
+          price: true,
+          storeId: true,
+          store: { select: { name: true } },
+          images: { where: { isMain: true }, take: 1 },
+        },
+      },
+      variant: { select: { id: true, size: true, color: true } },
+    },
+    orderBy: { expiresAt: 'asc' },
+    take: 300,
+  });
+}
+
+// Libère le stock réservé mais conserve l'article dans le panier client
+// (il redevient "panier classique", sans countdown ni blocage).
+async function adminReleaseReservation(itemId) {
+  const item = await prisma.cartItem.findUnique({ where: { id: itemId } });
+  if (!item) {
+    const error = new Error('Article de panier introuvable.');
+    error.status = 404;
+    throw error;
+  }
+  if (item.reservedQty > 0) {
+    await releaseReservation(prisma, [
+      { productId: item.productId, variantId: item.variantId, quantity: item.reservedQty },
+    ]);
+  }
+  return prisma.cartItem.update({
+    where: { id: itemId },
+    data: { reservedQty: 0, expiresAt: null, reminderSentAt: null },
+  });
+}
+
+// Prolonge la réservation de `minutes` (défaut : réglage produit/global).
+// Si le stock avait déjà été libéré entre-temps, on le re-réserve.
+async function adminExtendReservation(itemId, minutes) {
+  const item = await prisma.cartItem.findUnique({ where: { id: itemId } });
+  if (!item) {
+    const error = new Error('Article de panier introuvable.');
+    error.status = 404;
+    throw error;
+  }
+  if (!item.expiresAt) {
+    const error = new Error("Cet article n'a pas de réservation active.");
+    error.status = 400;
+    throw error;
+  }
+
+  const duration =
+    Number.isInteger(minutes) && minutes > 0
+      ? minutes
+      : (await getReservationMinutes(item.productId, item.variantId)) || 15;
+
+  // Stock déjà libéré (cron passé entre-temps) → re-réservation complète.
+  if (item.reservedQty === 0 && item.quantity > 0) {
+    await syncReservation({ ...item, reservedQty: 0 }, item.quantity);
+  }
+
+  return prisma.cartItem.update({
+    where: { id: itemId },
+    data: {
+      expiresAt: new Date(Date.now() + duration * 60 * 1000),
+      reminderSentAt: null, // un nouvel email rappel sera envoyé
+    },
+  });
 }
 
 module.exports = {
@@ -224,4 +467,7 @@ module.exports = {
   removeItem,
   clearCart,
   getAvailableStock,
+  listActiveReservations,
+  adminReleaseReservation,
+  adminExtendReservation,
 };

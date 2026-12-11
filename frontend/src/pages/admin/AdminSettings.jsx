@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   Settings, Smartphone, Truck, Save, CheckCircle,
-  MessageCircle, Building2, ShieldAlert, Globe,
+  MessageCircle, Building2, ShieldAlert, Timer,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { adminApi } from '../../api/admin.api';
@@ -41,10 +41,8 @@ export default function AdminSettings() {
     // Livraison locale
     delivery_fee: '2000',
     free_delivery_threshold: '50000',
-    // Livraison Congo
-    congo_express_rate: '15000',
-    congo_groupage_rate: '8000',
-    congo_groupage_gift: 'un cadeau surprise',
+    // Panier — réservation TTL (minutes, vide = désactivé)
+    cart_reservation_default_minutes: '',
     // Sénégal — acompte
     deposit_threshold: '0',
     deposit_percent: '30',
@@ -248,48 +246,36 @@ export default function AdminSettings() {
           />
         </div>
 
-        {/* ── Livraison Congo ── */}
+        {/* ── Panier — Réservation TTL ── */}
         <div className="bg-white rounded-2xl border border-stone-200 shadow-sm p-5 sm:p-6 space-y-4">
           <div className="flex items-center gap-2 pb-2 border-b border-stone-100">
-            <div className="w-8 h-8 rounded-xl bg-purple-100 flex items-center justify-center">
-              <Globe size={15} className="text-purple-600" />
+            <div className="w-8 h-8 rounded-xl bg-rose-100 flex items-center justify-center">
+              <Timer size={15} className="text-rose-600" />
             </div>
             <div>
-              <h2 className="font-semibold text-stone-900">Livraison Congo (International)</h2>
+              <h2 className="font-semibold text-stone-900">Panier — Réservation</h2>
               <p className="text-xs text-stone-400">
-                Paiement intégral requis avant expédition — COD non disponible
+                Durée de blocage du stock pour les articles du panier
               </p>
             </div>
           </div>
 
-          <div className="bg-blue-50 border border-blue-200 rounded-xl p-3">
-            <p className="text-xs text-blue-700 leading-relaxed">
-              Pour les destinations Congo, seul le <strong>Mobile Money (prépayé)</strong> est accepté.
-              Les numéros configurés ci-dessus (Wave, Orange, Free) seront affichés
-              directement dans le checkout avec bouton copier.
+          <div className="bg-rose-50 border border-rose-100 rounded-xl p-3">
+            <p className="text-xs text-rose-700 leading-relaxed">
+              Si une durée est définie ici, <strong>tous les produits</strong> sans valeur propre
+              réservent leur stock pendant ce délai (style vente flash).
+              Laissez <strong>vide</strong> pour désactiver, ou saisissez{' '}
+              <strong>0</strong> sur un produit précis pour l'exclure.
             </p>
           </div>
 
           <SettingInput
-            label="Tarif Congo – Express (FCFA)"
-            value={form.congo_express_rate}
-            onChange={update('congo_express_rate')}
-            placeholder="15000"
-            hint="Affiché et appliqué pour la destination Congo Express"
-          />
-          <SettingInput
-            label="Tarif Congo – Groupage (FCFA)"
-            value={form.congo_groupage_rate}
-            onChange={update('congo_groupage_rate')}
-            placeholder="8000"
-            hint="Affiché et appliqué pour la destination Congo Groupage"
-          />
-          <SettingInput
-            label="Cadeau inclus dans le groupage"
-            value={form.congo_groupage_gift}
-            onChange={update('congo_groupage_gift')}
-            placeholder="un cadeau surprise"
-            hint="Texte affiché au client (ex: un soin hydratant offert)"
+            label="Durée de réservation par défaut (minutes)"
+            value={form.cart_reservation_default_minutes}
+            onChange={update('cart_reservation_default_minutes')}
+            placeholder="Ex: 20"
+            type="number"
+            hint="Vide = pas de réservation globale. Les produits peuvent avoir leur propre durée dans leur fiche."
           />
         </div>
 

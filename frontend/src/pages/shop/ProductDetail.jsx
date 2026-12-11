@@ -507,6 +507,13 @@ export default function ProductDetail() {
             )}
           </div>
 
+          {product.reservationMinutes > 0 && (
+            <p className="text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+              ⏱ Réservation {product.reservationMinutes} min — dès l'ajout au panier,
+              le stock vous est bloqué le temps de finaliser votre commande.
+            </p>
+          )}
+
           <p className="text-stone-500 leading-relaxed">{product.description}</p>
 
           {hasVariants && (

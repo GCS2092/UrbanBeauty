@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Trash2, Plus, Minus, ArrowRight, ShoppingBag } from 'lucide-react';
+import { Trash2, Plus, Minus, ArrowRight, ShoppingBag, Timer } from 'lucide-react';
 import useCartStore from '../../store/cartStore';
 import useAuthStore from '../../store/authStore';
 import { formatPrice } from '../../utils/formatPrice';
@@ -8,6 +8,64 @@ import Button from '../../components/ui/Button';
 import EmptyState from '../../components/shared/EmptyState';
 import Spinner from '../../components/ui/Spinner';
 import { toast } from 'sonner';
+
+function formatRemaining(ms) {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const pad = (n) => String(n).padStart(2, '0');
+  return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+}
+
+// Stock encore disponible pour CE client : stock - réservations des autres
+// (+ sa propre réservation, qui ne doit pas compter contre lui).
+function getAvailableForItem(item) {
+  const source = item.variant || item.product;
+  if (typeof source?.stock !== 'number') return null;
+  const reserved = source.reservedStock || 0;
+  const own = item.reservedQty || 0;
+  return Math.max(0, source.stock - reserved) + own;
+}
+
+function ReservationCountdown({ expiresAt, onExpire }) {
+  const [remaining, setRemaining] = useState(() => new Date(expiresAt).getTime() - Date.now());
+  const onExpireRef = useRef(onExpire);
+  onExpireRef.current = onExpire;
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const left = new Date(expiresAt).getTime() - Date.now();
+      setRemaining(left);
+      if (left <= 0) {
+        clearInterval(timer);
+        onExpireRef.current?.();
+      }
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [expiresAt]);
+
+  if (remaining <= 0) return null;
+
+  const urgent = remaining <= 2 * 60 * 1000;
+  const warning = !urgent && remaining <= 5 * 60 * 1000;
+
+  return (
+    <div className={`mt-2 rounded-lg px-3 py-2 text-xs font-medium flex items-center gap-2 ${
+      urgent
+        ? 'bg-red-50 text-red-600 border border-red-200'
+        : warning
+          ? 'bg-amber-50 text-amber-700 border border-amber-200'
+          : 'bg-rose-50 text-rose-600 border border-rose-100'
+    }`}>
+      <Timer size={13} className={urgent ? 'animate-pulse' : ''} />
+      <span>
+        Réservé pour vous — expire dans <strong className="tabular-nums">{formatRemaining(remaining)}</strong>
+      </span>
+      {urgent && <span className="ml-auto font-semibold">Finalisez vite !</span>}
+    </div>
+  );
+}
 
 export default function Cart() {
   const { cart, loading, fetchCart, updateItem, removeItem, undoRemove, getTotalPrice } = useCartStore();
@@ -55,7 +113,9 @@ export default function Cart() {
 
           {/* Items */}
           <div className="lg:col-span-2 space-y-4">
-            {items.map((item) => (
+            {items.map((item) => {
+              const available = getAvailableForItem(item);
+              return (
               <div key={item.id} className="bg-white rounded-2xl border border-stone-100 p-4 flex gap-4">
                 <div className="w-20 h-20 rounded-xl bg-stone-50 overflow-hidden shrink-0">
                   {item.product.images?.[0] ? (
@@ -76,6 +136,21 @@ export default function Cart() {
                   )}
                   {/* Prix : text-base au lieu de text-sm, plus visible car c'est l'info clé de décision */}
                   <p className="text-rose-500 font-bold text-base mt-1">{formatPrice(item.product.price)}</p>
+
+                  {available !== null && available <= 5 && (
+                    <p className={`mt-1 text-xs font-semibold ${available === 0 ? 'text-red-600' : 'text-amber-600'}`}>
+                      {available === 0
+                        ? 'Produit épuisé'
+                        : `Plus que ${available} exemplaire${available > 1 ? 's' : ''} disponible${available > 1 ? 's' : ''}`}
+                    </p>
+                  )}
+
+                  {item.expiresAt && (
+                    <ReservationCountdown
+                      expiresAt={item.expiresAt}
+                      onExpire={() => fetchCart(user?.id)}
+                    />
+                  )}
 
                   <div className="flex items-center justify-between mt-3">
                     <div className="flex items-center gap-2">
@@ -102,7 +177,8 @@ export default function Cart() {
                   </div>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
 
           {/* Récap */}

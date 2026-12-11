@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ChevronLeft, MapPin, CreditCard, Truck, Gift, AlertCircle, Copy, CheckCircle2, ShieldCheck, Lock, Pencil } from 'lucide-react';
+import { ChevronLeft, MapPin, CreditCard, Truck, AlertCircle, Copy, CheckCircle2, ShieldCheck, Lock, Pencil } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { addressesApi } from '../../api/addresses.api';
 import { couponsApi } from '../../api/coupons.api';
@@ -15,11 +15,20 @@ import useCartStore from '../../store/cartStore';
 import useAuthStore from '../../store/authStore';
 import { formatPrice } from '../../utils/formatPrice';
 import {
-  FREE_SHIPPING_ITEM_THRESHOLD,
   getShippingCost,
   getShippingDisplayText,
-  isExpressContactRequired,
 } from '../../utils/shipping';
+import {
+  DESTINATIONS,
+  DESTINATION_REGIONS,
+  PHONE_CODES,
+  getDestination,
+  isLocalDestination,
+  splitPhone,
+  joinPhone,
+  detectDialCode,
+  formatPhoneNational,
+} from '../../utils/destinations';
 import Input from '../../components/ui/Input';
 import Button from '../../components/ui/Button';
 import PaymentModal from '../../components/checkout/PaymentModal';
@@ -28,40 +37,12 @@ import { STORE_ID } from '../../utils/constants';
 import { getAttribution } from '../../utils/attribution';
 import { trackMetaEvent } from '../../utils/metaPixel';
 
-// --- Destinations ---
-const DESTINATIONS = [
-  {
-    value: 'SENEGAL',
-    label: 'Sénégal (Dakar)',
-    description: 'Livraison locale à Dakar',
-    shippingFixed: null,
-    flag: '🇸🇳',
-    isLocal: true,
-  },
-  {
-    value: 'CONGO_EXPRESS',
-    label: 'Congo — Express',
-    description: 'Livraison rapide, délai réduit',
-    flag: '🇨🇬',
-    isLocal: false,
-  },
-  {
-    value: 'CONGO_GROUPAGE',
-    label: 'Congo — Groupage',
-    description: 'Rassemblement de plusieurs commandes pour une expédition groupée + cadeau offert',
-    flag: '🇨🇬',
-    hasGift: true,
-    isLocal: false,
-  },
-];
-
 // --- Modes de paiement selon destination ---
 function getAvailablePaymentMethods(destination) {
-  const dest = DESTINATIONS.find((d) => d.value === destination);
-  if (dest?.isLocal) {
-    return ['CASH_ON_DELIVERY', 'MOBILE_MONEY'];
-  }
-  return ['MOBILE_MONEY'];
+  // Paiement à la livraison uniquement en zone locale (Dakar et environs)
+  return isLocalDestination(destination)
+    ? ['CASH_ON_DELIVERY', 'MOBILE_MONEY']
+    : ['MOBILE_MONEY'];
 }
 
 const PAYMENT_METHOD_INFO = {
@@ -124,8 +105,8 @@ function MobileMoneyNumbers({ settings }) {
   );
 }
 
-// --- Message affiché à la place des numéros pour les destinations Congo ---
-function CongoPaymentNotice({ settings }) {
+// --- Message affiché à la place des numéros pour les zones hors Dakar ---
+function PrepaidPaymentNotice({ settings }) {
   const whatsappNumber = (settings?.whatsapp_number || '').replace(/\D/g, '');
 
   const handleContact = () => {
@@ -134,7 +115,7 @@ function CongoPaymentNotice({ settings }) {
       return;
     }
     const msg = encodeURIComponent(
-      "Bonjour, je souhaite procéder au paiement Mobile Money pour valider ma commande vers le Congo."
+      "Bonjour, je souhaite procéder au paiement Mobile Money pour valider ma commande."
     );
     window.open(`https://wa.me/${whatsappNumber}?text=${msg}`, '_blank');
   };
@@ -145,8 +126,9 @@ function CongoPaymentNotice({ settings }) {
       <div className="flex-1 space-y-2">
         <p className="text-xs text-blue-700 leading-relaxed">
           <strong>Paiement requis pour confirmer votre commande.</strong>{' '}
-          Pour les livraisons Congo, veuillez procéder au paiement Mobile Money
-          afin de sécuriser et confirmer votre commande avant expédition.
+          Pour cette destination, le paiement à la livraison n'est pas disponible :
+          veuillez procéder au paiement Mobile Money afin de sécuriser et confirmer
+          votre commande avant expédition.
         </p>
         <button
           type="button"
@@ -157,6 +139,7 @@ function CongoPaymentNotice({ settings }) {
             <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 00-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
           </svg>
           Contacter le service pour payer et valider ma commande
+
         </button>
       </div>
     </div>
@@ -166,7 +149,9 @@ function CongoPaymentNotice({ settings }) {
 // --- WhatsApp message builder ---
 const buildWhatsAppMessage = ({ cart, formData, subtotal, shippingCost, discount, total, coupon, orderNumber, destination, settings }) => {
   const lines = [];
-  const dest = DESTINATIONS.find((d) => d.value === destination);
+  const dest = getDestination(destination);
+  const destLabel = dest?.label || destination;
+  const fullName = [formData.firstName, formData.lastName].filter(Boolean).join(' ');
 
   lines.push(`*Nouvelle commande SonShop*`);
   lines.push(`Ref: *${orderNumber}*`);
@@ -181,11 +166,9 @@ const buildWhatsAppMessage = ({ cart, formData, subtotal, shippingCost, discount
   lines.push('');
   lines.push('*Récapitulatif :*');
   lines.push(`Sous-total : ${formatPrice(subtotal)}`);
-
-  if (destination === 'CONGO_EXPRESS') {
-    lines.push(`Livraison (${dest?.label}) : ${getShippingDisplayText(destination, shippingCost, settings)}`);
-  } else {
-    lines.push(`Livraison (${dest?.label}) : ${getShippingDisplayText(destination, shippingCost, settings)}`);
+  lines.push(`Livraison (${destLabel}) : ${getShippingDisplayText(destination, shippingCost, settings)}`);
+  if (dest?.delayLabel) {
+    lines.push(`⏱ Délai estimé : ${dest.delayLabel}`);
   }
 
   if (discount > 0) {
@@ -194,16 +177,10 @@ const buildWhatsAppMessage = ({ cart, formData, subtotal, shippingCost, discount
 
   lines.push(`*Total : ${formatPrice(total)}*`);
 
-  if (destination === 'CONGO_GROUPAGE') {
-    const gift = settings?.congo_groupage_gift || 'un cadeau surprise';
-    lines.push('');
-    lines.push(`🎁 *Cadeau offert :* ${gift} (pour remercier votre patience)`);
-  }
-
   lines.push('');
   lines.push('*Livraison :*');
-  lines.push(`Destination : ${dest?.label || destination}`);
-  lines.push(`Nom : ${formData.fullName}`);
+  lines.push(`Destination : ${destLabel}`);
+  lines.push(`Nom : ${fullName}`);
   lines.push(`Tél : ${formData.phone}`);
   lines.push(`Adresse : ${formData.street}, ${formData.city}`);
   lines.push('');
@@ -219,15 +196,23 @@ const buildWhatsAppMessage = ({ cart, formData, subtotal, shippingCost, discount
 
 // --- Schema ---
 const schema = z.object({
-  fullName: z.string().min(2, 'Nom requis'),
+  firstName: z.string().min(2, 'Prénom requis'),
+  lastName: z.string().min(2, 'Nom requis'),
   phone: z.string().min(6, 'Téléphone requis'),
   street: z.string().min(3, 'Adresse requise'),
   city: z.string().min(2, 'Ville requise'),
-  destination: z.enum(['SENEGAL', 'CONGO_EXPRESS', 'CONGO_GROUPAGE']),
+  destination: z.string().min(1, 'Destination requise'),
   paymentMethod: z.enum(['CASH_ON_DELIVERY', 'MOBILE_MONEY']),
   notes: z.string().optional(),
   guestEmail: z.string().email('Email invalide').optional().or(z.literal('')),
 });
+
+// Sépare un nom complet en prénom / nom (premier mot = prénom, reste = nom)
+function splitFullName(fullName) {
+  const parts = String(fullName || '').trim().split(/\s+/).filter(Boolean);
+  if (parts.length <= 1) return { firstName: parts[0] || '', lastName: '' };
+  return { firstName: parts[0], lastName: parts.slice(1).join(' ') };
+}
 
 // --- Composant principal ---
 export default function Checkout() {
@@ -244,6 +229,8 @@ export default function Checkout() {
   const [whatsappSent, setWhatsappSent] = useState(false);
   const [deliverToOther, setDeliverToOther] = useState(false);
   const [editingAddress, setEditingAddress] = useState(false);
+  const [phoneDial, setPhoneDial] = useState(() => detectDialCode() || '+221');
+  const [phoneNational, setPhoneNational] = useState('');
 
   const [paymentMode, setPaymentMode] = useState('idle');
   const [createdOrder, setCreatedOrder] = useState(null);
@@ -277,8 +264,13 @@ export default function Checkout() {
   const destination = watch('destination');
 
   const fillFromAddress = (addr) => {
-    setValue('fullName', addr.fullName);
-    setValue('phone', addr.phone);
+    const { firstName, lastName } = splitFullName(addr.fullName);
+    setValue('firstName', firstName);
+    setValue('lastName', lastName);
+    const { dial, national } = splitPhone(addr.phone);
+    setPhoneDial(dial);
+    setPhoneNational(formatPhoneNational(national));
+    setValue('phone', joinPhone(dial, national));
     setValue('street', addr.street);
     setValue('city', addr.city);
   };
@@ -300,12 +292,31 @@ export default function Checkout() {
     if (defaultAddress) {
       fillFromAddress(defaultAddress);
     } else {
-      const fullName = [user.firstName, user.lastName].filter(Boolean).join(' ');
-      if (fullName) setValue('fullName', fullName);
-      if (user.phone) setValue('phone', user.phone);
+      if (user.firstName) setValue('firstName', user.firstName);
+      if (user.lastName) setValue('lastName', user.lastName);
+      if (user.phone) {
+        const { dial, national } = splitPhone(user.phone);
+        setPhoneDial(dial);
+        setPhoneNational(formatPhoneNational(national));
+        setValue('phone', joinPhone(dial, national));
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, addresses, deliverToOther]);
+
+  // Indicatif par défaut : détection navigateur d'abord, sinon réglage admin
+  useEffect(() => {
+    if (!detectDialCode() && settings?.default_country_code) {
+      setPhoneDial(settings.default_country_code);
+    }
+  }, [settings?.default_country_code]);
+
+  const handlePhonePartsChange = (dial, national) => {
+    const formatted = formatPhoneNational(national);
+    setPhoneDial(dial);
+    setPhoneNational(formatted);
+    setValue('phone', joinPhone(dial, formatted), { shouldValidate: true });
+  };
 
   const handleDestinationChange = (value) => {
     setValue('destination', value);
@@ -316,11 +327,11 @@ export default function Checkout() {
   };
 
   const availablePaymentMethods = getAvailablePaymentMethods(destination);
-  const isInternational = !DESTINATIONS.find((d) => d.value === destination)?.isLocal;
+  const selectedDest = getDestination(destination);
+  // Zones hors Dakar : paiement intégral Mobile Money requis avant expédition
+  const requiresPrepaid = selectedDest ? !selectedDest.isLocal : false;
 
   const totalQuantity = cart?.items?.reduce((sum, item) => sum + item.quantity, 0) || 0;
-  const qualifiesForFreeShipping = totalQuantity >= FREE_SHIPPING_ITEM_THRESHOLD;
-  const selectedDest = DESTINATIONS.find((d) => d.value === destination);
   const subtotal = getTotalPrice();
 
   const shippingCost = getShippingCost(destination, settings, {
@@ -337,13 +348,18 @@ export default function Checkout() {
   const depositThreshold = Number(settings?.deposit_threshold || 0);
   const depositPercent = Number(settings?.deposit_percent || 30);
   const requiresDeposit =
-    destination === 'SENEGAL' &&
+    isLocalDestination(destination) &&
     paymentMethod === 'CASH_ON_DELIVERY' &&
     depositThreshold > 0 &&
     subtotal >= depositThreshold;
   const depositAmount = requiresDeposit ? Math.ceil((subtotal * depositPercent) / 100) : 0;
 
-  const buildOrderPayload = (formData) => ({
+  const buildOrderPayload = (formData) => {
+    // ✅ Identifiants panier : permettent au backend de convertir les
+    // réservations panier (expiresAt) en réservation commande sans double
+    // comptage du stock.
+    const cartParams = useCartStore.getState().getCartParams(user?.id);
+    return {
     storeId: STORE_ID,
     items: cart.items.map((item) => ({
       productId: item.product.id,
@@ -353,23 +369,26 @@ export default function Checkout() {
       price: item.product.price,
       quantity: item.quantity,
     })),
+    cartItemIds: cart.items.map((item) => item.id),
+    anonymousId: cartParams.anonymousId,
     paymentMethod: formData.paymentMethod,
     shippingAddress: {
-      fullName: formData.fullName,
+      fullName: [formData.firstName, formData.lastName].filter(Boolean).join(' '),
       phone: formData.phone,
       street: formData.street,
       city: formData.city,
-      country: selectedDest?.label || formData.destination,
+      country: 'Sénégal',
     },
     shippingCost,
     notes: formData.notes,
     couponId: coupon?.id || null,
     guestEmail: !user ? formData.guestEmail : undefined,
-    guestName: !user ? formData.fullName : undefined,
+    guestName: !user ? [formData.firstName, formData.lastName].filter(Boolean).join(' ') : undefined,
     guestPhone: formData.phone,
     destination: formData.destination,
     attribution: getAttribution(),
-  });
+    };
+  };
 
   const handleValidateCoupon = async () => {
     if (!couponCode.trim()) return;
@@ -485,7 +504,7 @@ export default function Checkout() {
     if (!cart?.items?.length) return toast.error('Votre panier est vide');
     const whatsappNumber = (settings?.whatsapp_number || '').replace(/\D/g, '');
     if (!whatsappNumber) { toast.error('Numéro WhatsApp non configuré.'); return; }
-    const dest = DESTINATIONS.find((d) => d.value === formData.destination);
+    const dest = getDestination(formData.destination);
     const lines = [
       "Bonjour, j'aimerais avoir des informations sur les produits suivants :",
       '',
@@ -596,8 +615,11 @@ export default function Checkout() {
                   onClick={() => {
                     setDeliverToOther(true);
                     setEditingAddress(true);
-                    setValue('fullName', '');
+                    setValue('firstName', '');
+                    setValue('lastName', '');
                     setValue('phone', '');
+                    setPhoneDial(detectDialCode() || '+221');
+                    setPhoneNational('');
                     setValue('street', '');
                     setValue('city', '');
                   }}
@@ -618,7 +640,7 @@ export default function Checkout() {
               <h2 className="font-semibold text-stone-800">Email de confirmation</h2>
               <Input
                 label="Email (pour suivre votre commande)"
-                placeholder="votre@email.com"
+                placeholder="Entrez votre adresse email"
                 error={errors.guestEmail?.message}
                 {...register('guestEmail')}
               />
@@ -633,97 +655,56 @@ export default function Checkout() {
             <h2 className="font-semibold text-stone-800 flex items-center gap-2">
               <Truck size={17} className="text-rose-400" /> Destination
             </h2>
-            <div className="space-y-2">
-              {DESTINATIONS.map((dest) => (
-                <label
-                  key={dest.value}
-                  className={`flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-colors ${
-                    destination === dest.value
-                      ? 'border-rose-400 bg-rose-50/50'
-                      : 'border-stone-200 hover:border-stone-300'
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    value={dest.value}
-                    checked={destination === dest.value}
-                    onChange={() => handleDestinationChange(dest.value)}
-                    className="accent-rose-500 mt-0.5"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="text-base">{dest.flag}</span>
-                      <span className="text-sm font-semibold text-stone-800">{dest.label}</span>
-                      {dest.hasGift && (
-                        <span className="inline-flex items-center gap-1 text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-medium">
-                          <Gift size={10} /> Cadeau inclus
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-stone-400 mt-0.5">{dest.description}</p>
-                  </div>
-                  <div className="text-right shrink-0 max-w-[45%]">
-                    {dest.value === 'CONGO_EXPRESS' ? (
-                      <span className="text-xs font-semibold text-blue-600 leading-snug">
-                        {getShippingDisplayText(
-                          dest.value,
-                          getShippingCost(dest.value, settings, { itemCount: totalQuantity, subtotal }),
-                          settings
-                        )}
-                      </span>
-                    ) : qualifiesForFreeShipping && dest.value !== 'SENEGAL' ? (
-                      <span className="text-xs font-semibold text-green-600">Gratuite</span>
-                    ) : (
-                      <span className="text-sm font-semibold text-stone-700">
-                        {getShippingDisplayText(
-                          dest.value,
-                          getShippingCost(dest.value, settings, { itemCount: totalQuantity, subtotal }),
-                          settings
-                        )}
-                      </span>
-                    )}
-                  </div>
-                </label>
+
+            <select
+              value={destination}
+              onChange={(e) => handleDestinationChange(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-base outline-none focus:ring-2 focus:ring-rose-300 focus:border-rose-400 transition-all bg-white"
+            >
+              {DESTINATION_REGIONS.map((region) => (
+                <optgroup key={region} label={region}>
+                  {DESTINATIONS.filter((d) => d.region === region).map((dest) => (
+                    <option key={dest.value} value={dest.value}>
+                      {dest.flag} {dest.label} — {dest.delayLabel}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
-            </div>
-
-            {destination === 'CONGO_GROUPAGE' && (
-              <div className="flex items-start gap-2.5 bg-amber-50 border border-amber-200 rounded-xl p-3">
-                <Gift size={16} className="text-amber-600 mt-0.5 shrink-0" />
-                <p className="text-xs text-amber-700 leading-relaxed">
-                  <strong>Qu'est-ce que le groupage ?</strong>{' '}
-                  Le groupage consiste à <strong>rassembler plusieurs commandes afin de les expédier ensemble</strong>.
-                  Votre colis part avec d'autres envois pour réduire les frais de livraison.
-                  <br /><br />
-                  <strong>Cadeau offert !</strong> Pour vous remercier de votre patience,
-                  un {settings?.congo_groupage_gift || 'cadeau surprise'} sera glissé dans votre colis.
-                </p>
-              </div>
+            </select>
+            {errors.destination && (
+              <p className="text-xs text-red-500">{errors.destination.message}</p>
             )}
 
-            {destination === 'CONGO_EXPRESS' && (
-              <div className="flex items-start gap-2.5 bg-blue-50 border border-blue-200 rounded-xl p-3">
-                <AlertCircle size={16} className="text-blue-500 mt-0.5 shrink-0" />
-                <p className="text-xs text-blue-700 leading-relaxed">
-                  <strong>Nous contacter pour en savoir plus</strong> — les tarifs et délais
-                  de la livraison express sont communiqués sur demande.
-                </p>
+            {selectedDest && (
+              <div className="rounded-xl border border-stone-200 bg-stone-50 p-4 space-y-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-xl">{selectedDest.flag}</span>
+                  <div>
+                    <p className="text-sm font-semibold text-stone-800">{selectedDest.label}</p>
+                    <p className="text-xs text-stone-400">{selectedDest.description}</p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs pt-1">
+                  <span className="text-stone-500">
+                    ⏱ Délai estimé : <strong className="text-stone-700">{selectedDest.delayLabel}</strong>
+                  </span>
+                  <span className="text-stone-500">
+                    💰 Livraison :{' '}
+                    <strong className="text-stone-700">
+                      {getShippingDisplayText(
+                        destination,
+                        getShippingCost(destination, settings, { itemCount: totalQuantity, subtotal }),
+                        settings
+                      )}
+                    </strong>
+                  </span>
+                </div>
+                {!selectedDest.isLocal && (
+                  <p className="text-xs text-blue-700 bg-blue-50 border border-blue-200 rounded-lg px-2.5 py-1.5">
+                    Zone hors Dakar : paiement Mobile Money intégral requis avant expédition.
+                  </p>
+                )}
               </div>
-            )}
-
-            {destination === 'CONGO_EXPRESS' && (
-              <button
-                type="button"
-                onClick={() => {
-                  const whatsappNumber = (settings?.whatsapp_number || '').replace(/\D/g, '');
-                  if (!whatsappNumber) { toast.error('Numéro WhatsApp non configuré.'); return; }
-                  const msg = encodeURIComponent("Bonjour, j'ai une question concernant la livraison Congo Express.");
-                  window.open(`https://wa.me/${whatsappNumber}?text=${msg}`, '_blank');
-                }}
-                className="w-full flex items-center justify-center gap-2 text-xs font-medium text-[#128C7E] border border-[#25D366] rounded-xl py-2 hover:bg-green-50 transition-colors"
-              >
-                Nous contacter au sujet de cette livraison
-              </button>
             )}
           </div>
 
@@ -742,7 +723,9 @@ export default function Checkout() {
                   <Pencil size={13} /> Modifier
                 </button>
               </div>
-              <p className="text-sm font-medium text-stone-800">{watch('fullName')}</p>
+              <p className="text-sm font-medium text-stone-800">
+                {[watch('firstName'), watch('lastName')].filter(Boolean).join(' ')}
+              </p>
               <p className="text-sm text-stone-500">{watch('phone')}</p>
               <p className="text-sm text-stone-500">{watch('street')}, {watch('city')}</p>
             </div>
@@ -781,27 +764,63 @@ export default function Checkout() {
 
               <div className="grid grid-cols-2 gap-3">
                 <Input
-                  label="Nom complet"
-                  placeholder="Marie Dupont"
-                  error={errors.fullName?.message}
-                  {...register('fullName')}
+                  label="Prénom"
+                  placeholder="Entrez votre prénom"
+                  error={errors.firstName?.message}
+                  {...register('firstName')}
                 />
                 <Input
-                  label="Téléphone"
-                  placeholder="+221 77 000 00 00"
-                  error={errors.phone?.message}
-                  {...register('phone')}
+                  label="Nom"
+                  placeholder="Entrez votre nom"
+                  error={errors.lastName?.message}
+                  {...register('lastName')}
                 />
+              </div>
+
+              {/* Téléphone : indicatif pays + numéro national */}
+              <div>
+                <label className="text-sm font-medium text-stone-700 block mb-1.5">
+                  Téléphone <span className="text-red-500">*</span>
+                </label>
+                <div className="flex gap-2">
+                  <select
+                    value={phoneDial}
+                    onChange={(e) => handlePhonePartsChange(e.target.value, phoneNational)}
+                    className="w-32 shrink-0 px-2.5 py-2.5 rounded-xl border border-stone-200 text-sm outline-none focus:ring-2 focus:ring-rose-300 focus:border-rose-400 transition-all bg-white"
+                  >
+                    {PHONE_CODES.map((c) => (
+                      <option key={`${c.dial}-${c.country}`} value={c.dial}>
+                        {c.flag} {c.dial} {c.country}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    value={phoneNational}
+                    onChange={(e) => handlePhonePartsChange(phoneDial, e.target.value)}
+                    placeholder="Entrez votre numéro"
+                    className="flex-1 px-3.5 py-2.5 rounded-xl border border-stone-200 text-base outline-none focus:ring-2 focus:ring-rose-300 focus:border-rose-400 transition-all"
+                  />
+                </div>
+                {errors.phone?.message && (
+                  <p className="text-xs text-red-500 mt-1">{errors.phone.message}</p>
+                )}
+                {watch('phone') && (
+                  <p className="text-xs text-stone-400 mt-1">
+                    Numéro complet : {watch('phone')}
+                  </p>
+                )}
               </div>
               <Input
                 label="Adresse"
-                placeholder="123 Rue de la Paix"
+                placeholder="Entrez votre adresse complète (rue, numéro, bp...)"
                 error={errors.street?.message}
                 {...register('street')}
               />
               <Input
-                label="Ville"
-                placeholder={destination === 'SENEGAL' ? 'Dakar' : 'Brazzaville'}
+                label="Quartier / repère"
+                placeholder="Entrez votre quartier ou un point de repère"
                 error={errors.city?.message}
                 {...register('city')}
               />
@@ -812,7 +831,7 @@ export default function Checkout() {
                 <textarea
                   {...register('notes')}
                   rows={2}
-                  placeholder="Instructions de livraison..."
+                  placeholder="Entrez vos instructions (optionnel)"
                   className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-base outline-none focus:ring-2 focus:ring-rose-300 focus:border-rose-400 resize-none transition-all"
                 />
               </div>
@@ -825,11 +844,11 @@ export default function Checkout() {
               <CreditCard size={17} className="text-rose-400" /> Mode de paiement
             </h2>
 
-            {isInternational && (
+            {requiresPrepaid && (
               <div className="flex items-start gap-2.5 bg-blue-50 border border-blue-200 rounded-xl p-3">
                 <AlertCircle size={15} className="text-blue-500 mt-0.5 shrink-0" />
                 <p className="text-xs text-blue-700 leading-relaxed">
-                  Pour les commandes internationales, le <strong>paiement intégral est requis avant expédition</strong>.
+                  Pour cette destination, le <strong>paiement intégral est requis avant expédition</strong>.
                   Le paiement à la livraison n'est pas disponible.
                 </p>
               </div>
@@ -861,8 +880,8 @@ export default function Checkout() {
                       </div>
                       <p className="text-xs text-stone-400 mt-0.5">{info.description}</p>
 
-                      {method === 'MOBILE_MONEY' && isSelected && isInternational && (
-                        <CongoPaymentNotice settings={settings} />
+                      {method === 'MOBILE_MONEY' && isSelected && requiresPrepaid && (
+                        <PrepaidPaymentNotice settings={settings} />
                       )}
                     </div>
                   </label>
@@ -921,7 +940,7 @@ export default function Checkout() {
               <input
                 value={couponCode}
                 onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                placeholder="Code promo"
+                placeholder="Entrez votre code promo"
                 className="flex-1 px-3 py-2 rounded-xl border border-stone-200 text-base outline-none focus:ring-2 focus:ring-rose-300 focus:border-rose-400 transition-all"
               />
               <Button variant="outline" size="sm" loading={validatingCoupon} onClick={handleValidateCoupon}>
@@ -936,7 +955,7 @@ export default function Checkout() {
               </div>
               <div className="flex justify-between text-stone-600">
                 <span>Livraison {selectedDest && `(${selectedDest.label})`}</span>
-                <span className={`text-right max-w-[55%] ${isExpressContactRequired(destination) ? 'text-xs font-semibold text-blue-600' : ''}`}>
+                <span className="text-right max-w-[55%]">
                   {getShippingDisplayText(destination, shippingCost, settings)}
                 </span>
               </div>
@@ -945,10 +964,10 @@ export default function Checkout() {
                   <span>Réduction</span><span>-{formatPrice(discount)}</span>
                 </div>
               )}
-              {destination === 'CONGO_GROUPAGE' && (
-                <div className="flex justify-between text-amber-600">
-                  <span className="flex items-center gap-1"><Gift size={12} /> Cadeau offert</span>
-                  <span className="text-xs font-medium">Inclus 🎁</span>
+              {selectedDest?.delayLabel && (
+                <div className="flex justify-between text-stone-500 text-xs">
+                  <span>Délai estimé</span>
+                  <span className="font-medium">{selectedDest.delayLabel}</span>
                 </div>
               )}
               {requiresDeposit && (

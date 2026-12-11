@@ -11,6 +11,7 @@ import CreateOrderModal from '../../components/admin/CreateOrderModal';
 import { getActiveStoreIdFromToken } from '../../hooks/useAdminStoreFilter';
 import useAuthStore from '../../store/authStore';
 import { buildOrderConfirmationWhatsAppLink, buildOrderStatusWhatsAppLink } from '../../utils/whatsapp.utils';
+import { DESTINATIONS } from '../../utils/destinations';
 
 const WA_ICON = (
   <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -337,9 +338,14 @@ export default function AdminOrders() {
           className="border border-gray-200 rounded-lg px-3 py-2 text-sm"
         >
           <option value="">Toutes destinations</option>
-          <option value="SENEGAL">🇸🇳 Sénégal</option>
-          <option value="CONGO_EXPRESS">🇨🇬 Congo Express</option>
-          <option value="CONGO_GROUPAGE">🇨🇬 Congo Groupage</option>
+          {DESTINATIONS.map((d) => (
+            <option key={d.value} value={d.value}>
+              {d.flag} {d.label}
+            </option>
+          ))}
+          {/* Anciennes destinations Congo — conservées pour filtrer l'historique */}
+          <option value="CONGO_EXPRESS">🇨🇬 Congo Express (ancien)</option>
+          <option value="CONGO_GROUPAGE">🇨🇬 Congo Groupage (ancien)</option>
         </select>
       </div>
 

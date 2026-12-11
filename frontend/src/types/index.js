@@ -21,6 +21,7 @@
  * @property {string} description
  * @property {number} price
  * @property {number} [comparePrice]
+ * @property {number} [reservationMinutes]
  * @property {number} stock
  * @property {boolean} isActive
  * @property {boolean} isFeatured
