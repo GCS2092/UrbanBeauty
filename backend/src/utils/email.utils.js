@@ -1204,6 +1204,127 @@ function buildCartExpiredEmail({
   };
 }
 
+// ─── Demande de commande (panier "sur demande") ───────────────────────────────
+
+function buildOrderRequestTeamEmail({ request, items, adminUrl }) {
+  const C = getTheme('SONSHOP');
+  const itemsRows = items.map((i) => `
+    <tr>
+      <td style="padding:10px 0;border-bottom:1px solid ${C.border};">
+        <div style="font-size:13px;font-weight:700;color:${C.text};">
+          ${i.productName}${i.variantLabel ? ` (${i.variantLabel})` : ''} × ${i.quantity}
+        </div>
+        <div style="font-size:11px;color:${C.textLight};margin-top:3px;">
+          ${Number(i.price || 0).toLocaleString('fr-FR')} FCFA / unité
+        </div>
+      </td>
+      <td style="padding:10px 0;border-bottom:1px solid ${C.border};text-align:right;vertical-align:top;">
+        <div style="font-size:13px;font-weight:800;color:${C.navy};white-space:nowrap;">
+          ${Number((i.price || 0) * i.quantity).toLocaleString('fr-FR')} FCFA
+        </div>
+      </td>
+    </tr>`).join('');
+
+  const body = `
+    <h1 style="margin:0 0 6px;font-size:22px;font-weight:800;color:${C.navy};">
+      Nouvelle demande ${request.number}
+    </h1>
+    <p style="margin:0 0 20px;font-size:14px;color:${C.textLight};">
+      Une demande de commande vient d'être envoyée par <strong style="color:${C.text};">${request.customerName}</strong>.
+    </p>
+
+    <div style="margin:20px 0;background:${C.offWhite};border:1px solid ${C.border};border-radius:8px;padding:14px 18px;">
+      <p style="margin:0;font-size:13px;font-weight:700;color:${C.text};margin-bottom:8px;">
+        Coordonnées client
+      </p>
+      <p style="margin:0;font-size:13px;color:${C.textLight};">
+        Tél : ${request.phone}<br/>
+        ${request.email ? `E-mail : ${request.email}<br/>` : ''}
+        Pays : ${request.countryName}<br/>
+        ${request.cityName ? `Ville : ${request.cityName}<br/>` : ''}
+      </p>
+      ${request.message ? `<p style="margin:8px 0 0;font-size:13px;color:${C.textLight};font-style:italic;">« ${request.message} »</p>` : ''}
+    </div>
+
+    <h2 style="margin:24px 0 10px;font-size:16px;font-weight:700;color:${C.text};">Contenu de la demande</h2>
+    <table style="width:100%;border-collapse:collapse;font-size:13px;">
+      <thead>
+        <tr style="border-bottom:2px solid ${C.primary};">
+          <th style="text-align:left;padding:10px 5px;color:${C.textLight};font-weight:600;">Article</th>
+          <th style="text-align:right;padding:10px 5px;color:${C.textLight};font-weight:600;">Prix indicatif</th>
+        </tr>
+      </thead>
+      <tbody>${itemsRows}</tbody>
+    </table>
+
+    <div style="margin:20px 0 10px;text-align:right;">
+      <span style="font-size:14px;font-weight:700;color:${C.text};">
+        Sous-total indicatif : ${Number(request.subtotal).toLocaleString('fr-FR')} FCFA
+      </span>
+    </div>
+
+    <p style="margin:10px 0 20px;font-size:12px;color:${C.textLight};">
+      Stock réservé jusqu'au ${new Date(request.expiresAt).toLocaleString('fr-FR', { day: '2-digit', month: 'long', hour: '2-digit', minute: '2-digit' })}.
+    </p>
+
+    <div style="text-align:center;margin:24px 0;">
+      <a href="${adminUrl}" style="display:inline-block;padding:12px 24px;background:${C.primary};color:#fff;text-decoration:none;border-radius:8px;font-weight:600;font-size:14px;">
+        Voir la demande dans l'admin
+      </a>
+    </div>
+  `;
+
+  return {
+    subject: `Nouvelle demande ${request.number} — ${request.customerName}`,
+    html: layout(body, `Nouvelle demande ${request.number}`, 'UrbanBeauty', 'SONSHOP'),
+  };
+}
+
+function buildOrderRequestClientEmail({ request, trackingUrl }) {
+  const C = getTheme('SONSHOP');
+  const body = `
+    <h1 style="margin:0 0 6px;font-size:22px;font-weight:800;color:${C.navy};">
+      Votre demande ${request.number} a bien été reçue
+    </h1>
+    <p style="margin:0 0 20px;font-size:14px;color:${C.textLight};">
+      Bonjour <strong style="color:${C.text};">${request.customerName}</strong>,<br/>
+      Nous avons bien reçu votre demande de commande. Notre équipe va l'étudier et vous recontactera
+      par téléphone ou e-mail pour confirmer les détails (prix, livraison, paiement).
+    </p>
+
+    <div style="margin:20px 0;background:${C.offWhite};border:1px solid ${C.border};border-radius:8px;padding:14px 18px;">
+      <p style="margin:0;font-size:13px;font-weight:700;color:${C.text};margin-bottom:8px;">
+        Récapitulatif
+      </p>
+      <p style="margin:0;font-size:13px;color:${C.textLight};">
+        Pays : ${request.countryName}<br/>
+        ${request.cityName ? `Ville : ${request.cityName}<br/>` : ''}
+        Sous-total indicatif : ${Number(request.subtotal).toLocaleString('fr-FR')} FCFA
+      </p>
+    </div>
+
+    <p style="margin:20px 0 10px;font-size:13px;color:${C.textLight};">
+      Stock réservé jusqu'au ${new Date(request.expiresAt).toLocaleString('fr-FR', { day: '2-digit', month: 'long', hour: '2-digit', minute: '2-digit' })}.
+      Passé ce délai, la demande sera automatiquement annulée.
+    </p>
+
+    <div style="text-align:center;margin:24px 0;">
+      <a href="${trackingUrl}" style="display:inline-block;padding:12px 24px;background:${C.primary};color:#fff;text-decoration:none;border-radius:8px;font-weight:600;font-size:14px;">
+        Suivre ma demande
+      </a>
+    </div>
+
+    <p style="margin:24px 0 0;font-size:12px;color:${C.textLight};">
+      Merci de votre confiance — UrbanBeauty
+    </p>
+  `;
+
+  return {
+    subject: `Votre demande ${request.number} a bien été reçue`,
+    html: layout(body, `Demande ${request.number}`, 'UrbanBeauty', 'SONSHOP'),
+  };
+}
+
 // ============================================================
 // EXPORTS
 // ============================================================
@@ -1216,7 +1337,9 @@ module.exports = {
   buildReportEmail,
   buildOtpEmail,
   buildStockAlertEmail,
-  buildAdminNewOrderEmail,   // ← ajouté
+  buildAdminNewOrderEmail,
   buildCartReminderEmail,
   buildCartExpiredEmail,
+  buildOrderRequestTeamEmail,
+  buildOrderRequestClientEmail,
 };

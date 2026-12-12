@@ -60,6 +60,19 @@ export const adminApi = {
   extendCartReservation:  (itemId, minutes) =>
     api.post(`/api/admin/cart-reservations/${itemId}/extend`, { minutes }),
 
+  // ── Demandes de commande (panier "sur demande") ───────────────
+  getRequests: (params) => api.get('/api/admin/requests', { params }),
+  getRequest: (id) => api.get(`/api/admin/requests/${id}`),
+  updateRequestStatus: (id, status) => api.patch(`/api/admin/requests/${id}/status`, { status }),
+
+  // ── Catalog (pays/villes) ─────────────────────────────────────
+  getCatalog: () => api.get('/api/admin/catalog'),
+  createCountry: (data) => api.post('/api/admin/catalog/countries', data),
+  updateCountry: (id, data) => api.patch(`/api/admin/catalog/countries/${id}`, data),
+  createCity: (countryId, name) => api.post(`/api/admin/catalog/countries/${countryId}/cities`, { name }),
+  updateCity: (id, data) => api.patch(`/api/admin/catalog/cities/${id}`, data),
+  deleteCity: (id) => api.delete(`/api/admin/catalog/cities/${id}`),
+
   // ── Autres ───────────────────────────────────────────────────────
   getAuditLogs: (params) => api.get('/api/admin/audit', { params }),
   getStores:    ()       => api.get('/api/admin/stores'),

@@ -33,6 +33,7 @@ model User {
   wishlist      Wishlist[]
   sellerProducts Product[]      @relation("SellerProducts")
   uploadedImages UploadedImage[]
+  orderRequests  OrderRequest[]
   // Champs boutique vendeur
   storeName     String?        @db.Text
   storeDescription String?      @db.Text
@@ -712,4 +713,70 @@ model UploadedImage {
   uploader   User     @relation(fields: [uploadedBy], references: [id])
 
   @@index([uploadedBy])
+}
+// ─── Demandes de commande (panier "sur demande", sans paiement en ligne) ────
+
+model Country {
+  id        String   @id @default(cuid())
+  code      String   @unique // ISO alpha-2 (ex: SN, CG)
+  name      String
+  status    String   @default("on_request") // "direct" | "on_request"
+  isActive  Boolean  @default(true)
+  cities    City[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model City {
+  id        String   @id @default(cuid())
+  countryId String
+  name      String
+  isActive  Boolean  @default(true)
+  country   Country  @relation(fields: [countryId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([countryId, name])
+  @@index([countryId], map: "City_countryId_idx")
+}
+
+model OrderRequest {
+  id              String            @id @default(cuid())
+  number          String            @unique // DEM-AAAA-NNNN
+  status          String            @default("sent") // sent|in_discussion|confirmed|cancelled|expired
+  userId          String?
+  sessionId       String?           // anonymousId du panier invité
+  customerName    String
+  phone           String
+  email           String?
+  message         String?           @db.Text
+  consentAt       DateTime
+  countryCode     String
+  countryName     String            // snapshot
+  cityName        String?           // snapshot (null = champ libre non fourni)
+  currency        String            @default("XOF")
+  subtotal        Int               // prix indicatif figé (FCFA)
+  expiresAt       DateTime          // fin de la réservation stock (ex. 48 h)
+  stockReleasedAt DateTime?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  user            User?             @relation(fields: [userId], references: [id])
+  items           OrderRequestItem[]
+
+  @@index([status], map: "OrderRequest_status_idx")
+  @@index([expiresAt], map: "OrderRequest_expiresAt_idx")
+}
+
+model OrderRequestItem {
+  id             String       @id @default(cuid())
+  orderRequestId String
+  productId      String?
+  variantId      String?
+  productName    String
+  variantLabel   String?
+  price          Int          // prix indicatif figé au moment de l'envoi
+  quantity       Int
+  imageUrl       String?
+  orderRequest   OrderRequest @relation(fields: [orderRequestId], references: [id], onDelete: Cascade)
+
+  @@index([orderRequestId], map: "OrderRequestItem_orderRequestId_idx")
 }

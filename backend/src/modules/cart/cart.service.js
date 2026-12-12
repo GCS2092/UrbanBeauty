@@ -467,6 +467,7 @@ module.exports = {
   removeItem,
   clearCart,
   getAvailableStock,
+  mergeGuestCart,
   listActiveReservations,
   adminReleaseReservation,
   adminExtendReservation,

@@ -62,6 +62,8 @@ const Dashboard             = lazy(() => import('./pages/admin/Dashboard'));
 const AdminProducts         = lazy(() => import('./pages/admin/AdminProducts'));
 const AdminOrders           = lazy(() => import('./pages/admin/AdminOrders'));
 const AdminCartReservations = lazy(() => import('./pages/admin/AdminCartReservations'));
+const AdminRequests         = lazy(() => import('./pages/admin/AdminRequests'));
+const AdminCountries        = lazy(() => import('./pages/admin/AdminCountries'));
 const AdminCategories       = lazy(() => import('./pages/admin/AdminCategories'));
 const AdminCoupons          = lazy(() => import('./pages/admin/AdminCoupons'));
 const AdminUsers            = lazy(() => import('./pages/admin/AdminUsers'));
@@ -74,6 +76,12 @@ const AdminStores           = lazy(() => import('./pages/admin/AdminStores'));
 const AdminStockTransfers   = lazy(() => import('./pages/admin/AdminStockTransfers'));
 const AdminSuppliers        = lazy(() => import('./pages/admin/AdminSuppliers'));
 const AdminSellers          = lazy(() => import('./pages/admin/AdminSellers'));
+
+// Request pages (panier "sur demande")
+const RequestCart          = lazy(() => import('./pages/request/RequestCart'));
+const RequestLocation      = lazy(() => import('./pages/request/RequestLocation'));
+const RequestSubmit        = lazy(() => import('./pages/request/RequestSubmit'));
+const RequestConfirmation  = lazy(() => import('./pages/request/RequestConfirmation'));
 
 // Seller pages
 const SellerDashboard       = lazy(() => import('./pages/seller/SellerDashboard'));
@@ -198,6 +206,23 @@ export default function App() {
                   element={<Checkout />}
                 />
 
+                <Route
+                  path="/request/cart"
+                  element={<RequestCart />}
+                />
+                <Route
+                  path="/request/location"
+                  element={<RequestLocation />}
+                />
+                <Route
+                  path="/request/submit"
+                  element={<RequestSubmit />}
+                />
+                <Route
+                  path="/request/confirmation"
+                  element={<RequestConfirmation />}
+                />
+
                 {/* Pages protégées avec sidebar compte */}
                 <Route element={<ProtectedRoute />}>
                   <Route element={<AccountLayout />}>
@@ -308,6 +333,16 @@ export default function App() {
                   <Route
                     path="/admin/cart-reservations"
                     element={<AdminCartReservations />}
+                  />
+
+                  <Route
+                    path="/admin/requests"
+                    element={<AdminRequests />}
+                  />
+
+                  <Route
+                    path="/admin/countries"
+                    element={<AdminCountries />}
                   />
 
                   <Route

@@ -13,6 +13,8 @@ const {
   cleanupStaleCarts,
 } = require('./src/jobs/cart-reservation.job');
 
+const { expireOrderRequests } = require('./src/jobs/request-expiration.job');
+
 const { collectReportData } = require('./src/modules/reports/report.service');
 const { buildReportPdf } = require('./src/modules/reports/report-pdf.service');
 
@@ -91,6 +93,23 @@ cron.schedule('30 3 * * *', async () => {
     }
   } catch (err) {
     console.error('[cron] Erreur nettoyage paniers:', err.message);
+  }
+});
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Expiration des demandes de commande (panier "sur demande") — toutes les heures
+// Libère le stock réservé et passe en statut "expired"
+// ─────────────────────────────────────────────────────────────────────────────
+
+cron.schedule('0 * * * *', async () => {
+  try {
+    const result = await expireOrderRequests();
+    if (result.expired > 0) {
+      console.log(`[cron] ${result.expired} demande(s) expirée(s) — stock libéré`);
+    }
+  } catch (err) {
+    console.error('[cron] Erreur expiration demandes:', err.message);
   }
 });
 

@@ -207,6 +207,11 @@ export default function Cart() {
                 Passer la commande <ArrowRight size={16} />
               </Button>
             </Link>
+            <Link to="/request/cart" className="block">
+              <Button variant="ghost" className="w-full" size="md">
+                Commander depuis l'étranger ?
+              </Button>
+            </Link>
             <Link to="/products" className="block">
               <Button variant="ghost" className="w-full" size="md">
                 Continuer les achats

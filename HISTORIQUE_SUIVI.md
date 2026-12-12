@@ -111,4 +111,5 @@ npx prisma generate
 | 2026-06-10 | Multi-boutiques, expiration réservations, WhatsApp admin, transferts, avoirs |
 | 2026-12-11 | Réservation panier TTL + emails rappel, refonte destinations SN, checkout (prénom/nom, indicatifs) |
 | 2026-12-11 | Checkout : détection indicatif + formatage numéro, placeholders guides ; panier : plafonds quantité (20/article, 100 total), alerte stock faible, cron nettoyage paniers orphelins (>30 j) |
-| 2026-12-11 | Réservation panier : réglage global `cart_reservation_default_minutes` (AdminSettings), page admin `/admin/cart-reservations` (liste, prolonger +15 min, libérer le stock) |
+| 2026-12-11 | Réservation panier : réglage global cart_reservation_default_minutes (AdminSettings), page admin /admin/cart-reservations (liste, prolonger +15 min, libérer le stock) |
+| 2026-12-12 | Nouveau : demande de commande (panier "sur demande", sans paiement) — 3 étapes (panier, localisation, formulaire), pays/villes (Country/City), snapshot OrderRequest, réservation 48h, cron expiration, pages admin Requests + Countries, lien depuis panier "Commander depuis l'étranger ?" |
