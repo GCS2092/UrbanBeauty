@@ -175,6 +175,25 @@ export default function AdminCountries() {
         </div>
       </div>
 
+      {/* Info sur les seeds */}
+      <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-6">
+        <div className="flex items-start gap-3">
+          <div className="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center shrink-0">
+            <Globe size={16} className="text-amber-600" />
+          </div>
+          <div className="flex-1">
+            <h3 className="font-semibold text-amber-800 mb-1">Données initiales (Seeds)</h3>
+            <p className="text-sm text-amber-700 mb-2">
+              Les pays et villes affichés ci-dessous proviennent des données initiales (seeds) et des modifications manuelles.
+              Vous pouvez modifier n'importe quelle donnée directement ici.
+            </p>
+            <p className="text-xs text-amber-600">
+              💡 Pour gérer les frais de livraison par ville, utilisez la page <strong>Frais de livraison</strong> dans le menu.
+            </p>
+          </div>
+        </div>
+      </div>
+
       <div className="space-y-4">
         {catalog.map((country) => {
           const isEditingCountry = editingCountry?.id === country.id;

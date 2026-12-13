@@ -69,7 +69,8 @@ export const adminApi = {
   getCatalog: () => api.get('/api/admin/catalog'),
   createCountry: (data) => api.post('/api/admin/catalog/countries', data),
   updateCountry: (id, data) => api.patch(`/api/admin/catalog/countries/${id}`, data),
-  createCity: (countryId, name) => api.post(`/api/admin/catalog/countries/${countryId}/cities`, { name }),
+  createCity: (countryId, name, deliveryFee, etaLabel, description) =>
+    api.post(`/api/admin/catalog/countries/${countryId}/cities`, { name, deliveryFee, etaLabel, description }),
   updateCity: (id, data) => api.patch(`/api/admin/catalog/cities/${id}`, data),
   deleteCity: (id) => api.delete(`/api/admin/catalog/cities/${id}`),
 

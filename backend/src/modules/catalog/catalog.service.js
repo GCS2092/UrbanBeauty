@@ -80,7 +80,7 @@ async function updateCountry(id, data) {
   });
 }
 
-async function createCity(countryId, name) {
+async function createCity(countryId, name, deliveryFee, etaLabel, description) {
   const country = await prisma.country.findUnique({ where: { id: countryId } });
   if (!country) {
     const error = new Error('Pays introuvable.');
@@ -94,7 +94,13 @@ async function createCity(countryId, name) {
   }
   try {
     return await prisma.city.create({
-      data: { countryId, name: name.trim() },
+      data: {
+        countryId,
+        name: name.trim(),
+        deliveryFee: cleanFee(deliveryFee),
+        etaLabel: cleanText(etaLabel),
+        description: cleanText(description),
+      },
     });
   } catch (err) {
     if (err.code === 'P2002') {

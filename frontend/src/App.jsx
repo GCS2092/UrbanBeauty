@@ -64,6 +64,7 @@ const AdminOrders           = lazy(() => import('./pages/admin/AdminOrders'));
 const AdminCartReservations = lazy(() => import('./pages/admin/AdminCartReservations'));
 const AdminRequests         = lazy(() => import('./pages/admin/AdminRequests'));
 const AdminCountries        = lazy(() => import('./pages/admin/AdminCountries'));
+const AdminShipping         = lazy(() => import('./pages/admin/AdminShipping'));
 const AdminCategories       = lazy(() => import('./pages/admin/AdminCategories'));
 const AdminCoupons          = lazy(() => import('./pages/admin/AdminCoupons'));
 const AdminUsers            = lazy(() => import('./pages/admin/AdminUsers'));
@@ -343,6 +344,11 @@ export default function App() {
                   <Route
                     path="/admin/countries"
                     element={<AdminCountries />}
+                  />
+
+                  <Route
+                    path="/admin/shipping"
+                    element={<AdminShipping />}
                   />
 
                   <Route

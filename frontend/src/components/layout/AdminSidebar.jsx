@@ -29,6 +29,7 @@ const allLinks = [
   { to: '/admin/users',           label: 'Utilisateurs',    icon: Users,                       adminOnly: true  },
   { to: '/admin/settings',        label: 'Paramètres',      icon: Settings,                    adminOnly: true  },
   { to: '/admin/countries',       label: 'Pays & villes',   icon: Globe,                       adminOnly: true  },
+  { to: '/admin/shipping',        label: 'Frais de livraison', icon: Truck,                     adminOnly: true  },
 ];
 
 export default function AdminSidebar() {

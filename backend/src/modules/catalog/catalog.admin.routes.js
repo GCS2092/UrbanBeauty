@@ -58,10 +58,19 @@ router.post(
   '/countries/:id/cities',
   param('id').notEmpty(),
   body('name').trim().notEmpty().withMessage('Nom de la ville requis'),
+  body('deliveryFee').optional({ nullable: true }).isInt({ min: 0 }),
+  body('etaLabel').optional({ nullable: true }).isString().isLength({ max: 191 }),
+  body('description').optional({ nullable: true }).isString().isLength({ max: 191 }),
   checkValidation,
   async (req, res, next) => {
     try {
-      const city = await catalogService.createCity(req.params.id, req.body.name);
+      const city = await catalogService.createCity(
+        req.params.id,
+        req.body.name,
+        req.body.deliveryFee,
+        req.body.etaLabel,
+        req.body.description
+      );
       res.status(201).json(city);
     } catch (error) {
       next(error);
