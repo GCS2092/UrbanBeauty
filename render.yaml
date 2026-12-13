@@ -1,0 +1,60 @@
+services:
+  - type: web
+    name: urban-beauty-backend
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm install && npx prisma generate
+    startCommand: node start.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: API_BASE_URL
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: CINETPAY_API_KEY
+        sync: false
+      - key: CINETPAY_API_PASSWORD
+        sync: false
+      - key: CLIENT_URL
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: FROM_EMAIL
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: JWT_EXPIRES_IN
+        sync: false
+      - key: META_CONVERSIONS_API_TOKEN
+        sync: false
+      - key: META_PIXEL_ID
+        sync: false
+      - key: META_TEST_EVENT_CODE
+        sync: false
+      - key: ONESIGNAL_APP_ID
+        sync: false
+      - key: ONESIGNAL_REST_API_KEY
+        sync: false
+      - key: SSH_HOST
+        sync: false
+      - key: SSH_PASSWORD
+        sync: false
+      - key: SSH_PORT
+        sync: false
+      - key: SSH_USER
+        sync: false

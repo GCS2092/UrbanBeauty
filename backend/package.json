@@ -6,11 +6,11 @@
   "scripts": {
     "dev": "nodemon start.js",
     "start": "node start.js",
-    "db:migrate": "prisma migrate dev --name init",
+    "db:migrate": "prisma migrate dev",
     "db:generate": "prisma generate",
     "db:studio": "prisma studio",
     "db:seed": "prisma db seed",
-    "db:deploy": "prisma migrate deploy && prisma db seed"
+    "db:deploy": "prisma migrate deploy"
   },
   "prisma": {
     "seed": "node prisma/seed.js"
