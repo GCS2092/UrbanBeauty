@@ -306,6 +306,17 @@ export const DESTINATIONS = [
     flag: '🇲🇦',
     isLocal: false,
   },
+
+  // ── Autres pays non listés ──
+  {
+    value: 'OTHER',
+    label: 'Autres pays',
+    region: 'Autres',
+    description: 'Pour les pays non listés, une demande de commande sera créée',
+    delayLabel: 'Sur devis',
+    flag: '🌍',
+    isLocal: false,
+  },
 ];
 
 // Libellés — inclut les anciennes destinations Congo pour l'historique des commandes
@@ -417,4 +428,49 @@ export function detectDialCode() {
 export function formatPhoneNational(value) {
   const digits = String(value || '').replace(/\D/g, '').slice(0, 15);
   return digits.replace(/(\d{2})(?=\d)/g, '$1 ');
+}
+
+/**
+ * Retourne l'indicatif téléphonique par défaut pour une destination donnée.
+ * Utile pour adapter le champ téléphone quand l'utilisateur change de destination.
+ */
+export function getDialCodeForDestination(destinationValue) {
+  const DESTINATION_TO_DIAL = {
+    SENEGAL: '+221',
+    PIKINE: '+221',
+    GUEDIAWAYE: '+221',
+    RUFISQUE: '+221',
+    THIES: '+221',
+    MBOUR: '+221',
+    SALY: '+221',
+    KAOLACK: '+221',
+    ZIGUINCHOR: '+221',
+    SAINT_LOUIS: '+221',
+    TOUBA: '+221',
+    DIOURBEL: '+221',
+    TAMBACOUNDA: '+221',
+    KOLDA: '+221',
+    LOUGA: '+221',
+    FATICK: '+221',
+    KEDOUGOU: '+221',
+    MATAM: '+221',
+    SEDHIOU: '+221',
+    MALI: '+223',
+    GUINEE: '+224',
+    GUINEE_BISSAU: '+245',
+    GAMBIE: '+220',
+    COTE_D_IVOIRE: '+225',
+    BURKINA_FASO: '+226',
+    BENIN: '+229',
+    TOGO: '+228',
+    NIGER: '+227',
+    CAMEROUN: '+237',
+    GABON: '+241',
+    CONGO: '+242',
+    GHANA: '+233',
+    CAP_VERT: '+238',
+    MAROC: '+212',
+    OTHER: '+221', // Par défaut Sénégal pour "Autres"
+  };
+  return DESTINATION_TO_DIAL[destinationValue] || '+221';
 }

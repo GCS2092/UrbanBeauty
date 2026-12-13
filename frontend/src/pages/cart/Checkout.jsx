@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ChevronLeft, MapPin, CreditCard, Truck, AlertCircle, Copy, CheckCircle2, ShieldCheck, Lock, Pencil } from 'lucide-react';
+import { ChevronLeft, MapPin, CreditCard, Truck, AlertCircle, Copy, CheckCircle2, ShieldCheck, Lock, Pencil, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { addressesApi } from '../../api/addresses.api';
 import { couponsApi } from '../../api/coupons.api';
@@ -30,6 +30,7 @@ import {
   joinPhone,
   detectDialCode,
   formatPhoneNational,
+  getDialCodeForDestination,
 } from '../../utils/destinations';
 import Input from '../../components/ui/Input';
 import Button from '../../components/ui/Button';
@@ -330,6 +331,13 @@ export default function Checkout() {
     const availableMethods = getAvailablePaymentMethods(value);
     if (!availableMethods.includes(paymentMethod)) {
       setValue('paymentMethod', 'MOBILE_MONEY');
+    }
+    // Adapter l'indicatif téléphone à la destination
+    const newDial = getDialCodeForDestination(value);
+    if (newDial && newDial !== phoneDial) {
+      setPhoneDial(newDial);
+      setPhoneNational('');
+      setValue('phone', joinPhone(newDial, ''), { shouldValidate: true });
     }
   };
 
@@ -716,6 +724,19 @@ export default function Checkout() {
                   <p className="text-xs text-blue-700 bg-blue-50 border border-blue-200 rounded-lg px-2.5 py-1.5">
                     Zone hors Dakar : paiement Mobile Money intégral requis avant expédition.
                   </p>
+                )}
+                {selectedDest.value === 'OTHER' && (
+                  <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 space-y-2">
+                    <p className="text-xs text-amber-800 font-medium">
+                      💡 Pour les pays non listés, nous vous recommandons d'utiliser notre formulaire de demande de commande pour obtenir un devis personnalisé.
+                    </p>
+                    <Link
+                      to="/request/location"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-700 hover:text-amber-800 underline"
+                    >
+                      Passer par le formulaire de demande <ArrowRight size={12} />
+                    </Link>
+                  </div>
                 )}
               </div>
             )}
