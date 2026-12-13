@@ -1,4 +1,4 @@
-﻿const prisma = require('../../config/database');
+const prisma = require('../../config/database');
 
 const DEFAULT_SETTINGS = {
   // Entreprise
@@ -18,9 +18,9 @@ const DEFAULT_SETTINGS = {
   free_delivery_threshold: '50000',
   reservation_expiry_hours: '24',
   default_country_code: '+221',
-  // Durée de réservation panier par défaut (minutes) — '' = désactivé.
+  // Duree de reservation panier par defaut (minutes) : 60 = 1 h, 0 = desactive.
   // S'applique aux produits sans reservationMinutes propre.
-  cart_reservation_default_minutes: '',
+  cart_reservation_default_minutes: '60',
   // Livraison Congo
   congo_express_rate: '15000',
   congo_groupage_rate: '8000',

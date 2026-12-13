@@ -10,13 +10,14 @@ function reservationExpiry(minutes) {
 }
 
 // Réglage global : appliqué aux produits sans reservationMinutes propre.
-// Vide ou invalide → pas de réservation (comportement panier classique).
+// Vide ou invalide : 60 minutes par defaut. Mettre 0 pour desactiver la reservation.
 async function getDefaultReservationMinutes() {
   const row = await prisma.setting.findUnique({
     where: { key: 'cart_reservation_default_minutes' },
   });
   const minutes = parseInt(row?.value, 10);
-  return Number.isFinite(minutes) && minutes > 0 ? minutes : null;
+  if (minutes === 0) return null;
+  return Number.isFinite(minutes) && minutes > 0 ? minutes : 60;
 }
 
 async function getReservationMinutes(productId, variantId) {
