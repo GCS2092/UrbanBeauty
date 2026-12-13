@@ -200,9 +200,11 @@ const schema = z.object({
   firstName: z.string().min(2, 'Veuillez indiquer votre prénom'),
   lastName: z.string().min(2, 'Veuillez indiquer votre nom'),
   phone: z.string().min(6, 'Veuillez indiquer un numéro de téléphone valide'),
-  countryCode: z.string().min(2, 'Veuillez sélectionner votre pays'),
+  countryCode: z.string().optional(),
   cityId: z.string().optional(),
   cityName: z.string().optional(),
+  city: z.string().optional(),
+  destination: z.string().min(1, 'Veuillez choisir une destination'),
   street: z.string().min(3, 'Veuillez indiquer votre adresse'),
   neighborhood: z.string().optional(),
   paymentMethod: z.enum(['CASH_ON_DELIVERY', 'MOBILE_MONEY']),
@@ -484,6 +486,11 @@ export default function Checkout() {
       setShowPaymentModal(true);
     },
   });
+
+  const onInvalid = (errs) => {
+    const first = Object.values(errs)[0];
+    toast.error(first?.message || 'Veuillez verifier les champs du formulaire.');
+  };
 
   const onSubmit = (formData) => {
     if (!cart?.items?.length) return toast.error('Votre panier est vide');
@@ -997,7 +1004,7 @@ export default function Checkout() {
               className="w-full"
               size="lg"
               loading={isPending || isPendingCinetpay}
-              onClick={handleSubmit(onSubmit)}
+              onClick={handleSubmit(onSubmit, onInvalid)}
             >
               {paymentMethod === 'MOBILE_MONEY' ? 'Payer par Mobile Money' : 'Confirmer la commande'}
             </Button>
