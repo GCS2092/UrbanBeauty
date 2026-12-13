@@ -14,6 +14,7 @@ import { settingsApi } from '../../api/settings.api';
 import { requestsApi } from '../../api/requests.api';
 import useCartStore from '../../store/cartStore';
 import useAuthStore from '../../store/authStore';
+import useDestinationStore from '../../store/destinationStore';
 import { formatPrice } from '../../utils/formatPrice';
 import {
   getShippingCost,
@@ -261,7 +262,7 @@ export default function Checkout() {
     resolver: zodResolver(schema),
     defaultValues: {
       paymentMethod: 'CASH_ON_DELIVERY',
-      destination: 'SENEGAL',
+      destination: getDestination(useDestinationStore.getState().destination) ? useDestinationStore.getState().destination : 'SENEGAL',
     },
   });
 
@@ -325,6 +326,7 @@ export default function Checkout() {
 
   const handleDestinationChange = (value) => {
     setValue('destination', value);
+    useDestinationStore.getState().setDestination(value);
     const availableMethods = getAvailablePaymentMethods(value);
     if (!availableMethods.includes(paymentMethod)) {
       setValue('paymentMethod', 'MOBILE_MONEY');
