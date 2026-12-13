@@ -602,7 +602,8 @@ export default function Checkout() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
         {/* Formulaire */}
-        <div className="lg:col-span-2 space-y-6">
+        <form onSubmit={handleSubmit(onSubmit)} className="lg:col-span-2 space-y-6">
+
 
           {user && (
             <div className="bg-white rounded-2xl border border-stone-100 p-5">
@@ -915,7 +916,7 @@ export default function Checkout() {
               </div>
             )}
           </div>
-        </div>
+        </form>
 
         {/* Récap commande */}
         <div className="space-y-4">
@@ -1003,10 +1004,10 @@ export default function Checkout() {
 
             {/* Bouton commande */}
             <Button
+              type="submit"
               className="w-full"
               size="lg"
               loading={isPending || isPendingCinetpay}
-              onClick={handleSubmit(onSubmit, onInvalid)}
             >
               {paymentMethod === 'MOBILE_MONEY' ? 'Payer par Mobile Money' : 'Confirmer la commande'}
             </Button>
@@ -1031,7 +1032,7 @@ export default function Checkout() {
                 <button
                   type="button"
                   disabled={isDraftPending}
-                  onClick={handleSubmit(onWhatsAppOrder)}
+                  onClick={() => onWhatsAppOrder(getValues())}
                   className="w-full flex items-center justify-center gap-2.5 bg-[#25D366] hover:bg-[#1ebe5d] disabled:opacity-60 text-white font-semibold text-sm py-3.5 rounded-2xl transition-colors"
                 >
                   {isDraftPending ? (
@@ -1045,7 +1046,7 @@ export default function Checkout() {
                 </button>
                 <button
                   type="button"
-                  onClick={handleSubmit(onWhatsAppInfo)}
+                  onClick={() => onWhatsAppInfo(getValues())}
                   className="w-full flex items-center justify-center gap-2 border border-[#25D366] text-[#128C7E] hover:bg-green-50 font-medium text-sm py-3 rounded-2xl transition-colors"
                 >
                   Demander des informations via WhatsApp
