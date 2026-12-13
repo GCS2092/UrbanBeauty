@@ -732,6 +732,9 @@ model City {
   countryId String
   name      String
   isActive  Boolean  @default(true)
+  description String?
+  deliveryFee Int?
+  etaLabel    String?
   country   Country  @relation(fields: [countryId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
 
