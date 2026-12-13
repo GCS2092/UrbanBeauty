@@ -1,3 +1,7 @@
+if (process.env.NODE_ENV === 'production' && process.env.ALLOW_DEMO_SEED !== 'yes') {
+  console.error('Seed de demonstration bloque en production (il cree un compte admin de test). Utilisez le seed de reference.');
+  process.exit(1);
+}
 const { PrismaClient } = require('@prisma/client');
 const bcrypt = require('bcryptjs');
 const prisma = new PrismaClient();
