@@ -74,6 +74,9 @@ router.patch(
   '/cities/:id',
   param('id').notEmpty(),
   body('name').optional().trim().notEmpty(),
+  body('description').optional({ nullable: true }).isString().isLength({ max: 191 }),
+  body('deliveryFee').optional({ nullable: true }).isInt({ min: 0 }),
+  body('etaLabel').optional({ nullable: true }).isString().isLength({ max: 191 }),
   body('isActive').optional().isBoolean(),
   checkValidation,
   async (req, res, next) => {

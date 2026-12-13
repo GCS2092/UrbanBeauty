@@ -18,7 +18,7 @@ async function listActiveCities(countryCode) {
   if (!country) return [];
   return prisma.city.findMany({
     where: { countryId: country.id, isActive: true },
-    select: { id: true, name: true },
+    select: { id: true, name: true, description: true, deliveryFee: true, etaLabel: true },
     orderBy: { name: 'asc' },
   });
 }
@@ -106,6 +106,18 @@ async function createCity(countryId, name) {
   }
 }
 
+function cleanText(value) {
+  if (value === null || value === undefined) return null;
+  const text = String(value).trim().slice(0, 191);
+  return text || null;
+}
+
+function cleanFee(value) {
+  if (value === null || value === undefined || value === '') return null;
+  const fee = Math.round(Number(value));
+  return Number.isFinite(fee) && fee >= 0 ? fee : null;
+}
+
 async function updateCity(id, data) {
   const city = await prisma.city.findUnique({ where: { id } });
   if (!city) {
@@ -116,6 +128,9 @@ async function updateCity(id, data) {
   return prisma.city.update({
     where: { id },
     data: {
+      ...(data.description !== undefined && { description: cleanText(data.description) }),
+      ...(data.deliveryFee !== undefined && { deliveryFee: cleanFee(data.deliveryFee) }),
+      ...(data.etaLabel !== undefined && { etaLabel: cleanText(data.etaLabel) }),
       ...(data.name !== undefined && { name: String(data.name).trim() }),
       ...(data.isActive !== undefined && { isActive: Boolean(data.isActive) }),
     },
