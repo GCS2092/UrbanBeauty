@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
 import {
   Settings, Smartphone, Truck, Save, CheckCircle,
-  MessageCircle, Building2, ShieldAlert, Timer,
+  MessageCircle, Building2, ShieldAlert, Timer, Globe,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { adminApi } from '../../api/admin.api';
@@ -204,6 +205,29 @@ export default function AdminSettings() {
             placeholder="50000"
             hint="Livraison gratuite au-dessus de ce montant. Mettez 0 pour désactiver."
           />
+        </div>
+
+        {/* ── Pays & villes ── */}
+        <div className="bg-white rounded-2xl border border-stone-200 shadow-sm p-5 sm:p-6">
+          <div className="flex items-center gap-2 pb-2 border-b border-stone-100">
+            <div className="w-8 h-8 rounded-xl bg-blue-100 flex items-center justify-center">
+              <Globe size={15} className="text-blue-600" />
+            </div>
+            <div>
+              <h2 className="font-semibold text-stone-900">Pays et villes</h2>
+              <p className="text-xs text-stone-400">Configurez les destinations pour les commandes internationales</p>
+            </div>
+          </div>
+          <p className="text-sm text-stone-600 mb-3">
+            Gérez les pays livrables et leurs villes pour les demandes de commande internationales.
+          </p>
+          <Link
+            to="/admin/countries"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-sm font-medium transition-colors"
+          >
+            <Globe size={14} />
+            Gérer les pays et villes
+          </Link>
         </div>
 
         {/* ── Règles acompte Sénégal ── */}

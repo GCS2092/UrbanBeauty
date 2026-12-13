@@ -428,10 +428,11 @@ function buildOrderConfirmationEmail({
 
   const body = `
     <h1 style="margin:0 0 6px;font-size:22px;font-weight:800;color:${C.navy};">
-      Commande confirmée 🎉
+      Votre commande est confirmée 🎉
     </h1>
     <p style="margin:0 0 24px;font-size:14px;color:${C.textLight};">
-      Merci <strong style="color:${C.text};">${name}</strong>, votre commande a bien été reçue et est en cours de traitement.
+      Merci <strong style="color:${C.text};">${name}</strong>, votre commande <strong>n° ${orderNumber}</strong> a bien été enregistrée.
+      Nous la préparons avec soin et vous tiendrons informé de chaque étape.
     </p>
 
     ${infoBox([
@@ -478,7 +479,7 @@ function buildOrderStatusEmail({
   const config = {
     CONFIRMED:  { emoji: '✅', label: 'confirmée',               msg: 'Votre commande a été confirmée et va bientôt être préparée.' },
     PROCESSING: { emoji: '📦', label: 'en cours de préparation', msg: 'Notre équipe prépare votre commande avec soin.' },
-    SHIPPED:    { emoji: '🚚', label: 'expédiée',                msg: 'Votre commande est en route ! Notre livreur vous contactera sous peu.' },
+    SHIPPED:    { emoji: '🚚', label: 'expédiée',                msg: `Votre commande est en route vers ${shippingAddress?.city || 'votre destination'} ! ${shippingAddress?.country ? `Livraison prévue pour ${shippingAddress.country}.` : ''} Notre livreur vous contactera sous peu.` },
     DELIVERED:  { emoji: '🎁', label: 'livrée',                  msg: 'Votre commande a été livrée avec succès. Merci pour votre confiance !' },
     CANCELLED:  { emoji: '❌', label: 'annulée',                 msg: 'Votre commande a été annulée. Contactez-nous si vous avez des questions.' },
     PENDING:    { emoji: '⏳', label: 'en attente',              msg: 'Votre commande est en attente de confirmation.' },

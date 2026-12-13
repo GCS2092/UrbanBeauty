@@ -183,6 +183,14 @@ async function main() {
     }
   });
 
+  // ─── SETTINGS ───
+  await prisma.setting.createMany({
+    data: [
+      { key: 'cart_reservation_default_minutes', value: '15' },
+    ],
+    skipDuplicates: true,
+  });
+
   // ─── WISHLIST ───
   await prisma.wishlist.create({
     data: { userId: customer.id, productId: robe2.id }

@@ -1,4 +1,4 @@
-import api from './api';
+import api from './axios';
 
 export const requestsApi = {
   getActiveCountries: () => api.get('/api/catalog/countries'),

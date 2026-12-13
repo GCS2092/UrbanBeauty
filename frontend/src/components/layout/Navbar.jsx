@@ -1,6 +1,6 @@
 ﻿import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { ShoppingBag, Heart, Bell, User, Menu, X, Tag, Search } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { ShoppingBag, Heart, Bell, User, Menu, X, Tag, Search, Timer } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
 import useAuthStore from '../../store/authStore';
 import useCartStore from '../../store/cartStore';
 import useUiStore from '../../store/uiStore';
@@ -10,9 +10,66 @@ import { STORE_ID } from '../../utils/constants';
 
 const TRACK_TITLE = "Le numéro de commande se trouve dans l'email ou le message WhatsApp de confirmation reçu après votre achat.";
 
+function formatRemaining(ms) {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${pad(m)}:${pad(s)}`;
+}
+
+function CartCountdown({ cart }) {
+  const [remaining, setRemaining] = useState(0);
+
+  // Trouve l'expiration la plus proche
+  const getEarliestExpiry = () => {
+    if (!cart?.items?.length) return null;
+    const now = Date.now();
+    const expirations = cart.items
+      .map(item => item.expiresAt ? new Date(item.expiresAt).getTime() - now : null)
+      .filter(Boolean);
+    return expirations.length > 0 ? Math.min(...expirations) : null;
+  };
+
+  useEffect(() => {
+    const earliest = getEarliestExpiry();
+    if (!earliest || earliest <= 0) {
+      setRemaining(0);
+      return;
+    }
+    setRemaining(earliest);
+
+    const timer = setInterval(() => {
+      const left = getEarliestExpiry();
+      if (!left || left <= 0) {
+        setRemaining(0);
+        clearInterval(timer);
+      } else {
+        setRemaining(left);
+      }
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [cart]);
+
+  if (remaining <= 0) return null;
+
+  const urgent = remaining <= 2 * 60 * 1000;
+
+  return (
+    <div className={`flex items-center gap-1.5 px-2 py-1 rounded-full text-[10px] font-medium ${
+      urgent
+        ? 'bg-red-50 text-red-600 border border-red-200'
+        : 'bg-rose-50 text-rose-600 border border-rose-100'
+    }`}>
+      <Timer size={10} className={urgent ? 'animate-pulse' : ''} />
+      <span className="tabular-nums">{formatRemaining(remaining)}</span>
+    </div>
+  );
+}
+
 export default function Navbar() {
   const { isAuthenticated, user, token } = useAuthStore();
-  const { getTotalItems } = useCartStore();
+  const { getTotalItems, cart } = useCartStore();
   const { mobileMenuOpen, openMobileMenu, closeMobileMenu } = useUiStore();
   const { logout } = useAuth();
   const navigate = useNavigate();
@@ -142,7 +199,7 @@ export default function Navbar() {
             {/* Panier — desktop uniquement */}
             <Link
               to="/cart"
-              className="relative p-2 text-stone-600 hover:text-stone-900 hover:bg-stone-100 rounded-lg transition-colors hidden md:block"
+              className="relative p-2 text-stone-600 hover:text-stone-900 hover:bg-stone-100 rounded-lg transition-colors hidden md:flex items-center gap-2"
             >
               <ShoppingBag size={20} />
               {getTotalItems() > 0 && (
@@ -150,6 +207,7 @@ export default function Navbar() {
                   {getTotalItems()}
                 </span>
               )}
+              <CartCountdown cart={cart} />
             </Link>
 
             {isAuthenticated ? (

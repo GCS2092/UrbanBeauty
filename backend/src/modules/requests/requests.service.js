@@ -106,15 +106,25 @@ async function submitOrderRequest(data) {
     throw httpError('Votre consentement est requis pour envoyer la demande.');
   }
 
-  // Pays
-  const country = await prisma.country.findFirst({
-    where: { code: String(data.countryCode || '').toUpperCase(), isActive: true },
-  });
-  if (!country) throw httpError('Pays invalide ou non desservi.');
+  // Pays : sélection dans la liste, ou "OTHER" pour les pays non listés
+  let country = null;
+  if (data.countryCode === 'OTHER') {
+    country = { code: 'OTHER', name: 'Autres', status: 'on_request' };
+  } else {
+    country = await prisma.country.findFirst({
+      where: { code: String(data.countryCode || '').toUpperCase(), isActive: true },
+    });
+    if (!country) throw httpError('Pays invalide ou non desservi.');
+  }
 
-  // Ville : sélection dans la liste, ou texte libre pour les pays "sur demande"
+  // Ville : sélection dans la liste, ou texte libre pour les pays "sur demande" ou "OTHER"
   let cityName = null;
-  if (data.cityId) {
+  if (data.countryCode === 'OTHER') {
+    // Pour "Autres", on utilise uniquement le texte libre
+    const freeText = String(data.cityName || '').trim().slice(0, 120);
+    if (freeText.length < 2) throw httpError('Ville requise.');
+    cityName = freeText;
+  } else if (data.cityId) {
     const city = await prisma.city.findFirst({
       where: { id: data.cityId, countryId: country.id, isActive: true },
     });

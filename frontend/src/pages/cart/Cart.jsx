@@ -60,9 +60,11 @@ function ReservationCountdown({ expiresAt, onExpire }) {
     }`}>
       <Timer size={13} className={urgent ? 'animate-pulse' : ''} />
       <span>
-        Réservé pour vous — expire dans <strong className="tabular-nums">{formatRemaining(remaining)}</strong>
+        {urgent
+          ? `Dépêchez-vous, votre panier expire bientôt ! — `
+          : 'Vos articles sont réservés pendant '}
+        <strong className="tabular-nums">{formatRemaining(remaining)}</strong>
       </span>
-      {urgent && <span className="ml-auto font-semibold">Finalisez vite !</span>}
     </div>
   );
 }
@@ -99,14 +101,14 @@ export default function Cart() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <h1 className="text-3xl font-bold text-stone-800 mb-8">Mon panier</h1>
+      <h1 className="text-3xl font-bold text-stone-800 mb-8">Votre panier</h1>
 
       {items.length === 0 ? (
         <EmptyState
           icon="🛒"
           title="Votre panier est vide"
-          description="Ajoutez des produits pour commencer vos achats"
-          action={<Link to="/products"><Button>Découvrir la boutique</Button></Link>}
+          description="Ajoutez des articles pour commencer vos achats. Nos produits sont réservés pour vous pendant 15 minutes."
+          action={<Link to="/products"><Button>Continuer mes achats</Button></Link>}
         />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -183,7 +185,7 @@ export default function Cart() {
 
           {/* Récap */}
           <div className="bg-white rounded-2xl border border-stone-100 p-5 h-fit space-y-4">
-            <h2 className="font-semibold text-stone-800">Récapitulatif</h2>
+            <h2 className="font-semibold text-stone-800">Récapitulatif de votre commande</h2>
 
             <div className="space-y-2 text-sm">
               <div className="flex justify-between text-stone-600">
@@ -191,16 +193,20 @@ export default function Cart() {
                 <span>{formatPrice(getTotalPrice())}</span>
               </div>
               <div className="flex justify-between text-stone-600">
-                <span>Livraison</span>
+                <span>Frais de livraison</span>
                 {/* Gris neutre au lieu de vert — évite de laisser croire à une livraison gratuite */}
-                <span className="text-stone-500">Calculée à l'étape suivante</span>
+                <span className="text-stone-500">Calculés selon votre destination</span>
               </div>
             </div>
 
             <div className="border-t border-stone-100 pt-3 flex justify-between font-semibold text-stone-900">
-              <span>Total</span>
+              <span>Total estimé</span>
               <span>{formatPrice(getTotalPrice())}</span>
             </div>
+
+            <p className="text-xs text-stone-500 text-center leading-relaxed">
+              Les frais de livraison seront calculés une fois votre pays et votre ville choisis à l'étape suivante.
+            </p>
 
             <Link to="/checkout" className="block">
               <Button className="w-full" size="lg">
@@ -214,7 +220,7 @@ export default function Cart() {
             </Link>
             <Link to="/products" className="block">
               <Button variant="ghost" className="w-full" size="md">
-                Continuer les achats
+                Continuer mes achats
               </Button>
             </Link>
           </div>

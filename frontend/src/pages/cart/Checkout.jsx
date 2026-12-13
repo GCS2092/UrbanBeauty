@@ -11,6 +11,7 @@ import { couponsApi } from '../../api/coupons.api';
 import { ordersApi } from '../../api/orders.api';
 import { paymentsApi } from '../../api/payments.api';
 import { settingsApi } from '../../api/settings.api';
+import { requestsApi } from '../../api/requests.api';
 import useCartStore from '../../store/cartStore';
 import useAuthStore from '../../store/authStore';
 import { formatPrice } from '../../utils/formatPrice';
@@ -196,15 +197,17 @@ const buildWhatsAppMessage = ({ cart, formData, subtotal, shippingCost, discount
 
 // --- Schema ---
 const schema = z.object({
-  firstName: z.string().min(2, 'Prénom requis'),
-  lastName: z.string().min(2, 'Nom requis'),
-  phone: z.string().min(6, 'Téléphone requis'),
-  street: z.string().min(3, 'Adresse requise'),
-  city: z.string().min(2, 'Ville requise'),
-  destination: z.string().min(1, 'Destination requise'),
+  firstName: z.string().min(2, 'Veuillez indiquer votre prénom'),
+  lastName: z.string().min(2, 'Veuillez indiquer votre nom'),
+  phone: z.string().min(6, 'Veuillez indiquer un numéro de téléphone valide'),
+  countryCode: z.string().min(2, 'Veuillez sélectionner votre pays'),
+  cityId: z.string().optional(),
+  cityName: z.string().optional(),
+  street: z.string().min(3, 'Veuillez indiquer votre adresse'),
+  neighborhood: z.string().optional(),
   paymentMethod: z.enum(['CASH_ON_DELIVERY', 'MOBILE_MONEY']),
   notes: z.string().optional(),
-  guestEmail: z.string().email('Email invalide').optional().or(z.literal('')),
+  guestEmail: z.string().email('Veuillez indiquer une adresse email valide').optional().or(z.literal('')),
 });
 
 // Sépare un nom complet en prénom / nom (premier mot = prénom, reste = nom)
@@ -413,7 +416,7 @@ export default function Checkout() {
       queryClient.invalidateQueries({ queryKey: ['my-orders'] });
       clearCart(user?.id);
       setShowPaymentModal(false);
-      toast.success('Commande passée avec succès !');
+      toast.success('Votre commande a été enregistrée avec succès ! Nous vous tiendrons informé de chaque étape.');
 
       if (user && !user.phone) {
         setTimeout(() => {
@@ -430,7 +433,7 @@ export default function Checkout() {
       navigate(`/orders/${res.data.orderNumber}`);
     },
     onError: (err) => {
-      toast.error(err.message || 'Erreur lors de la commande');
+      toast.error(err.message || 'Une erreur est survenue lors de l\'enregistrement de votre commande. Veuillez réessayer.');
     },
   });
 
@@ -455,10 +458,10 @@ export default function Checkout() {
       });
       window.open(`https://wa.me/${whatsappNumber}?text=${message}`, '_blank');
       setWhatsappSent(true);
-      toast.success('Commande enregistrée ! Envoyez le message WhatsApp pour confirmer.');
+      toast.success('Votre commande a été enregistrée ! Envoyez le message WhatsApp pour confirmer.');
     },
     onError: (err) => {
-      toast.error(err.message || 'Erreur lors de la création de la commande');
+      toast.error(err.message || 'Une erreur est survenue lors de l\'enregistrement de votre commande. Veuillez réessayer.');
     },
   });
 

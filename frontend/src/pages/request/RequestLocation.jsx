@@ -34,8 +34,12 @@ export default function RequestLocation() {
   }, [selectedCountry]);
 
   const handleCountryChange = (code) => {
-    const country = countries.find((c) => c.code === code);
-    setSelectedCountry(country);
+    if (code === 'OTHER') {
+      setSelectedCountry({ code: 'OTHER', name: 'Autres', status: 'on_request' });
+    } else {
+      const country = countries.find((c) => c.code === code);
+      setSelectedCountry(country);
+    }
     setSelectedCity(null);
     setCustomCity('');
   };
@@ -55,7 +59,7 @@ export default function RequestLocation() {
     }
     navigate('/request/submit', {
       state: {
-        countryCode: selectedCountry.code,
+        countryCode: selectedCountry.code === 'OTHER' ? 'OTHER' : selectedCountry.code,
         countryName: selectedCountry.name,
         countryStatus: selectedCountry.status,
         cityId: selectedCity?.id || null,
@@ -96,6 +100,7 @@ export default function RequestLocation() {
                   {c.name} {c.status === 'on_request' ? '(sur demande)' : '(service direct)'}
                 </option>
               ))}
+              <option value="OTHER">Autres (pays non listés)</option>
             </select>
           </div>
 
