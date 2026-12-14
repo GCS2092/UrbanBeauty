@@ -43,6 +43,7 @@ import Contact from './pages/shop/Contact';
 import CGV from './pages/shop/CGV';
 import Returns from './pages/shop/Returns';
 import Track from './pages/shop/Track';
+import TrackSwitch from './pages/request/TrackSwitch';
 
 import Cart from './pages/cart/Cart';
 import Checkout from './pages/cart/Checkout';
@@ -83,6 +84,7 @@ const RequestCart          = lazy(() => import('./pages/request/RequestCart'));
 const RequestLocation      = lazy(() => import('./pages/request/RequestLocation'));
 const RequestSubmit        = lazy(() => import('./pages/request/RequestSubmit'));
 const RequestConfirmation  = lazy(() => import('./pages/request/RequestConfirmation'));
+const RequestTracking      = lazy(() => import('./pages/request/RequestTracking'));
 
 // Seller pages
 const SellerDashboard       = lazy(() => import('./pages/seller/SellerDashboard'));
@@ -194,7 +196,7 @@ export default function App() {
 
                 <Route
                   path="/suivi/:orderNumber"
-                  element={<Track />}
+                  element={<TrackSwitch />}
                 />
 
                 <Route
@@ -223,6 +225,7 @@ export default function App() {
                   path="/request/confirmation"
                   element={<RequestConfirmation />}
                 />
+                <Route path="/request/suivi/:number" element={<RequestTracking />} />
 
                 {/* Pages protégées avec sidebar compte */}
                 <Route element={<ProtectedRoute />}>

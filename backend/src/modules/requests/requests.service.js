@@ -268,7 +268,7 @@ async function notifyTeam(orderRequest, items) {
 async function notifyClient(orderRequest) {
   const { subject, html } = buildOrderRequestClientEmail({
     request: orderRequest,
-    trackingUrl: `${CLIENT_URL}/request/suivi/${orderRequest.number}`,
+    trackingUrl: `${CLIENT_URL}/suivi/${orderRequest.number}`,
   });
   await sendEmail({ to: orderRequest.email, subject, html });
 }
