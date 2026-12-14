@@ -258,6 +258,7 @@ export default function Checkout() {
     handleSubmit,
     setValue,
     watch,
+    getValues,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(schema),
@@ -610,7 +611,7 @@ export default function Checkout() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
         {/* Formulaire */}
-        <form onSubmit={handleSubmit(onSubmit)} className="lg:col-span-2 space-y-6">
+        <form id="checkout-form" onSubmit={handleSubmit(onSubmit, onInvalid)} className="lg:col-span-2 space-y-6">
 
 
           {user && (
@@ -1026,6 +1027,7 @@ export default function Checkout() {
             {/* Bouton commande */}
             <Button
               type="submit"
+              form="checkout-form"
               className="w-full"
               size="lg"
               loading={isPending || isPendingCinetpay}
