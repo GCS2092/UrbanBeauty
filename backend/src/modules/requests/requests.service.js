@@ -328,6 +328,14 @@ async function releaseRequestStock(request, tx = prisma) {
 }
 
 async function updateRequestStatus(id, newStatus) {
+  const updated = await updateRequestStatusCore(id, newStatus);
+  notifyClientStatus(updated).catch((err) =>
+    console.error('[order-request] e-mail statut:', err.message)
+  );
+  return updated;
+}
+
+async function updateRequestStatusCore(id, newStatus) {
   const request = await prisma.orderRequest.findUnique({
     where: { id },
     include: { items: true },
@@ -382,6 +390,44 @@ async function expireOrderRequests() {
     }
   }
   return { expired: count };
+}
+
+// ─── E-mail client à chaque changement de statut ─────────────────────────────
+const STATUS_EMAIL = {
+  in_discussion: {
+    subject: 'Votre demande {n} est en cours de traitement',
+    text: 'Notre équipe a commencé à traiter votre demande et va vous contacter pour confirmer le prix, la livraison et le paiement.',
+  },
+  confirmed: {
+    subject: 'Votre demande {n} est confirmée',
+    text: 'Bonne nouvelle : votre demande est confirmée. Notre équipe vous contactera pour finaliser le paiement et la livraison.',
+  },
+  cancelled: {
+    subject: 'Votre demande {n} a été annulée',
+    text: "Votre demande a été annulée. Vous pouvez nous contacter ou renouveler votre demande sur notre site.",
+  },
+  expired: {
+    subject: 'Votre demande {n} a expiré',
+    text: "Le délai de réservation est dépassé et le stock a été libéré. Vous pouvez renouveler votre demande sur notre site.",
+  },
+};
+
+function escHtml(v) {
+  return String(v || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+async function notifyClientStatus(request) {
+  const cfg = STATUS_EMAIL[request.status];
+  const to = request.email || request.user?.email;
+  if (!cfg || !to) return;
+  const url = `${CLIENT_URL}/suivi/${request.number}`;
+  const html = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:24px;color:#292524;">
+    <h2 style="margin:0 0 12px;">Bonjour ${escHtml(request.customerName)},</h2>
+    <p style="line-height:1.6;">${cfg.text}</p>
+    <p style="color:#78716c;">Demande <strong>${escHtml(request.number)}</strong></p>
+    <p><a href="${url}" style="display:inline-block;padding:12px 24px;background:#f43f5e;color:#fff;text-decoration:none;border-radius:8px;font-weight:600;">Suivre ma demande</a></p>
+  </div>`;
+  await sendEmail({ to, subject: cfg.subject.replace('{n}', request.number), html });
 }
 
 module.exports = {

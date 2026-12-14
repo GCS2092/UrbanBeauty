@@ -20,6 +20,38 @@ const STATUS_COLORS = {
   expired: 'bg-red-100 text-red-700',
 };
 
+function ContactButtons({ req }) {
+  const digits = String(req.phone || '').replace(/\D/g, '');
+  const email = req.email || req.user?.email;
+  const trackUrl = `https://www.sonshop.beauty/suivi/${req.number}`;
+  const text =
+    `Bonjour ${req.customerName}, c'est SonShop. Nous revenons vers vous au sujet de votre demande ${req.number} ` +
+    `(${req.items?.length || 0} article(s), ${req.subtotal.toLocaleString('fr-FR')} FCFA indicatifs). Suivi : ${trackUrl}`;
+  const btn = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors';
+  return (
+    <>
+      {digits && (
+        <a
+          href={`https://wa.me/${digits}?text=${encodeURIComponent(text)}`}
+          target="_blank"
+          rel="noreferrer"
+          className={`${btn} bg-[#25D366] hover:bg-[#1ebe5d] text-white`}
+        >
+          <MessageSquare size={14} /> WhatsApp
+        </a>
+      )}
+      {email && (
+        <a
+          href={`mailto:${email}?subject=${encodeURIComponent('Votre demande ' + req.number)}&body=${encodeURIComponent(text)}`}
+          className={`${btn} border border-stone-200 text-stone-700 hover:bg-stone-50`}
+        >
+          E-mail
+        </a>
+      )}
+    </>
+  );
+}
+
 export default function AdminRequests() {
   const queryClient = useQueryClient();
   const [filterStatus, setFilterStatus] = useState('');
@@ -121,6 +153,7 @@ export default function AdminRequests() {
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
+                  <ContactButtons req={req} />
                   <select
                     value={req.status}
                     onChange={(e) => handleStatusChange(req.id, e.target.value)}
