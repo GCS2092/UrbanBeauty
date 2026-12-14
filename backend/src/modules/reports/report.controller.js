@@ -55,7 +55,7 @@ async function sendReportByEmail(req, res) {
     }
 
     const settings = await getSettings();
-    const storeName = settings.company_name || 'UrbanBeauty';
+    const storeName = settings.company_name || 'SonShop';
 
     const recipient = req.body?.email || process.env.ADMIN_EMAIL;
 

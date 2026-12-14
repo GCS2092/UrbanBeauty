@@ -3,7 +3,7 @@ const { sendEmail } = require('../config/email');
 const { buildStockAlertEmail } = require('../utils/email.utils');
 const { getSettings } = require('../modules/settings/settings.service');
 
-const CLIENT_URL = process.env.CLIENT_URL || 'https://urban-beauty.vercel.app';
+const CLIENT_URL = process.env.CLIENT_URL || 'https://www.sonshop.beauty';
 
 async function checkLowStockAndNotify() {
   const adminEmail = process.env.ADMIN_EMAIL;

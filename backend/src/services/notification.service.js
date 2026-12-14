@@ -1,9 +1,9 @@
-﻿const axios = require('axios');
+const axios = require('axios');
 const prisma = require('../config/database');
 
 const ONESIGNAL_APP_ID  = process.env.ONESIGNAL_APP_ID;
 const ONESIGNAL_API_KEY = process.env.ONESIGNAL_REST_API_KEY;
-const CLIENT_URL        = process.env.CLIENT_URL || 'https://urban-beauty.vercel.app';
+const CLIENT_URL        = process.env.CLIENT_URL || 'https://www.sonshop.beauty';
 
 // ── Envoyer une notif OneSignal à un user spécifique ──────────────────────
 async function sendPushNotification({ userId, title, message, url = '/' }) {

@@ -7,7 +7,7 @@ async function sendEmail({ to, subject, html, attachments = [] }) {
   }
 
   const payload = {
-    sender: { email: process.env.FROM_EMAIL || 'sonshop221@gmail.com', name: 'UrbanBeauty' },
+    sender: { email: process.env.FROM_EMAIL || 'sonshop221@gmail.com', name: 'SonShop' },
     to: [{ email: to }],
     subject,
     htmlContent: html,

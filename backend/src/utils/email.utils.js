@@ -1093,7 +1093,7 @@ function buildAdminNewOrderEmail({
 // ============================================================
 function buildCartReminderEmail({
   customerName, items = [], expiresAt, cartUrl = '',
-  storeName = 'UrbanBeauty', storeCode = 'SONSHOP',
+  storeName = 'SonShop', storeCode = 'SONSHOP',
 }) {
   const C = getTheme(storeCode);
   const expiryLabel = expiresAt
@@ -1159,7 +1159,7 @@ function buildCartReminderEmail({
 // ============================================================
 function buildCartExpiredEmail({
   customerName, items = [], cartUrl = '',
-  storeName = 'UrbanBeauty', storeCode = 'SONSHOP',
+  storeName = 'SonShop', storeCode = 'SONSHOP',
 }) {
   const C = getTheme(storeCode);
 
@@ -1277,7 +1277,7 @@ function buildOrderRequestTeamEmail({ request, items, adminUrl }) {
 
   return {
     subject: `Nouvelle demande ${request.number} — ${request.customerName}`,
-    html: layout(body, `Nouvelle demande ${request.number}`, 'UrbanBeauty', 'SONSHOP'),
+    html: layout(body, `Nouvelle demande ${request.number}`, 'SonShop', 'SONSHOP'),
   };
 }
 
@@ -1316,13 +1316,13 @@ function buildOrderRequestClientEmail({ request, trackingUrl }) {
     </div>
 
     <p style="margin:24px 0 0;font-size:12px;color:${C.textLight};">
-      Merci de votre confiance — UrbanBeauty
+      Merci de votre confiance — SonShop
     </p>
   `;
 
   return {
     subject: `Votre demande ${request.number} a bien été reçue`,
-    html: layout(body, `Demande ${request.number}`, 'UrbanBeauty', 'SONSHOP'),
+    html: layout(body, `Demande ${request.number}`, 'SonShop', 'SONSHOP'),
   };
 }
 

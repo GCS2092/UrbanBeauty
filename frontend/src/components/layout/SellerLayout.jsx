@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import {
@@ -79,7 +79,7 @@ export default function SellerLayout() {
       {/* Top bar mobile */}
       <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 h-14 bg-stone-950 text-white">
         <div>
-          <h1 className="text-base font-bold leading-none">UrbanBeauty</h1>
+          <h1 className="text-base font-bold leading-none">SonShop</h1>
           <p className="text-[11px] text-stone-400 mt-0.5">Espace Vendeur</p>
         </div>
         <button
@@ -106,7 +106,7 @@ export default function SellerLayout() {
       >
         <div className="flex items-center justify-between p-6 border-b border-stone-800">
           <div>
-            <h1 className="text-xl font-bold">UrbanBeauty</h1>
+            <h1 className="text-xl font-bold">SonShop</h1>
             <p className="text-sm text-stone-400 mt-1">Espace Vendeur</p>
           </div>
           <button

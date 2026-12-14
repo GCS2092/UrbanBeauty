@@ -46,7 +46,7 @@ function toEmailItems(items) {
 
 function pickStore(items) {
   const store = items.find((i) => i.product?.store)?.product?.store;
-  return { storeName: store?.name || 'UrbanBeauty', storeCode: store?.code || 'SONSHOP' };
+  return { storeName: store?.name || 'SonShop', storeCode: store?.code || 'SONSHOP' };
 }
 
 async function sendCartEmails(items, builder) {

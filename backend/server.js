@@ -212,7 +212,7 @@ cron.schedule('0 8 1 * *', async () => {
           </p>
 
           <p>
-            — Urban Beauty
+            — SonShop
           </p>
         `,
 

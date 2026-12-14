@@ -92,7 +92,7 @@ app.get('/api/debug/db-latency', async (req, res) => {
 
 app.get('/', (req, res) => {
   res.json({
-    message: 'Bienvenue sur l API UrbanBeauty',
+    message: 'Bienvenue sur l API SonShop',
     version: '1.0.0',
     docs: '/api/docs',
     health: '/api/health',
