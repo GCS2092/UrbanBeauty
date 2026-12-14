@@ -40,7 +40,7 @@ export default function AdminRequests() {
       toast.success('Statut mis à jour');
       queryClient.invalidateQueries({ queryKey: ['admin-requests'] });
     },
-    onError: (err) => toast.error(err.response?.data?.message || 'Erreur'),
+    onError: (err) => toast.error(err.message || 'Erreur'),
   });
 
   const handleStatusChange = (id, newStatus) => {

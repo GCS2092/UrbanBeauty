@@ -10,7 +10,7 @@ const {
 } = require('../../utils/email.utils');
 
 const CLIENT_URL =
-  process.env.FRONTEND_URL || process.env.CLIENT_URL || 'http://localhost:5173';
+  process.env.FRONTEND_URL || process.env.CLIENT_URL || 'https://www.sonshop.beauty';
 
 // Statuts terminaux : le stock réservé est libéré une seule fois.
 const TERMINAL_STATUSES = new Set(['confirmed', 'cancelled', 'expired']);
@@ -249,7 +249,7 @@ async function clearCartItems(cartId) {
 
 async function notifyTeam(orderRequest, items) {
   await notifyAdmins({
-    type: 'ORDER_REQUEST',
+    type: 'NEW_ORDER',
     title: `Nouvelle demande ${orderRequest.number}`,
     message: `${orderRequest.customerName} — ${orderRequest.countryName}${orderRequest.cityName ? `, ${orderRequest.cityName}` : ''} — ${items.length} article(s), ${orderRequest.subtotal.toLocaleString('fr-FR')} FCFA indicatifs.`,
     link: '/admin/requests',
