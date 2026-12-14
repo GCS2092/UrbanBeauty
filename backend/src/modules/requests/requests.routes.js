@@ -14,13 +14,13 @@ router.post(
   body('phone').trim().isLength({ min: 8, max: 20 }).withMessage('Téléphone requis'),
   body('email').optional({ checkFalsy: true }).isEmail().withMessage('E-mail invalide'),
   body('countryCode').trim().isLength({ min: 2, max: 2 }).withMessage('Pays requis'),
-  body('cityId').optional().isString(),
-  body('cityName').optional().isString().isLength({ max: 120 }),
-  body('message').optional().isString().isLength({ max: 2000 }),
-  body('consent').equals(true, { message: 'Consentement requis' }),
-  body('userId').optional().isString(),
-  body('sessionId').optional().isString(),
-  body('website').optional().isString(), // honeypot
+  body('cityId').optional({ nullable: true }).isString(),
+  body('cityName').optional({ nullable: true }).isString().isLength({ max: 120 }),
+  body('message').optional({ nullable: true }).isString().isLength({ max: 2000 }),
+  body('consent').custom((v) => v === true || v === 'true').withMessage('Consentement requis'),
+  body('userId').optional({ nullable: true }).isString(),
+  body('sessionId').optional({ nullable: true }).isString(),
+  body('website').optional({ nullable: true }).isString(), // honeypot
   checkValidation,
   async (req, res, next) => {
     try {
