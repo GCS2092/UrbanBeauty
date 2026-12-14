@@ -13,7 +13,7 @@ router.post(
   body('customerName').trim().isLength({ min: 2, max: 120 }).withMessage('Nom requis'),
   body('phone').trim().isLength({ min: 8, max: 20 }).withMessage('Téléphone requis'),
   body('email').optional({ checkFalsy: true }).isEmail().withMessage('E-mail invalide'),
-  body('countryCode').trim().isLength({ min: 2, max: 2 }).withMessage('Pays requis'),
+  body('countryCode').trim().custom((v) => v === 'OTHER' || /^[A-Za-z]{2}$/.test(v)).withMessage('Pays requis'),
   body('cityId').optional({ nullable: true }).isString(),
   body('cityName').optional({ nullable: true }).isString().isLength({ max: 120 }),
   body('message').optional({ nullable: true }).isString().isLength({ max: 2000 }),

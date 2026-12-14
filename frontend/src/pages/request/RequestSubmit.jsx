@@ -52,7 +52,7 @@ export default function RequestSubmit() {
       const response = await requestsApi.submitRequest(payload);
       navigate('/request/confirmation', { state: { number: response.data.number, expiresAt: response.data.expiresAt } });
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Erreur lors de l\'envoi');
+      toast.error(err.message || 'Erreur lors de l\'envoi');
     } finally {
       setIsPending(false);
     }
