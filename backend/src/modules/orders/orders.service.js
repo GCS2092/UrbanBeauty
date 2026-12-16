@@ -1,4 +1,5 @@
-﻿const prisma = require('../../config/database');
+const prisma = require('../../config/database');
+const { assertProductsAvailableInCountry } = require('../geo/geo.service');
 const { sendEmail } = require('../../config/email');
 const { buildOrderConfirmationEmail, buildOrderStatusEmail, buildAdminNewOrderEmail } = require('../../utils/email.utils');
 const { generateOrderNumber } = require('../../utils/order.utils');
@@ -208,6 +209,7 @@ async function createOrder(payload, user, ip = null) {
     throw error;
   }
   const productMap = new Map(products.map((p) => [p.id, p]));
+  await assertProductsAvailableInCountry(productIds);
 
   for (const product of products) {
     if (!isProductVisibleForStore(product.storeId, store.id)) {

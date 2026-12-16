@@ -1,4 +1,5 @@
 const prisma = require('../../config/database');
+const { assertProductsAvailableInCountry } = require('../geo/geo.service');
 const { reserveStockItems, releaseReservation } = require('../products/stock.service');
 
 // Plafonds anti-erreur de saisie (ex. "100" tapé au lieu de "1")
@@ -239,6 +240,8 @@ async function getOwnedCartItem(itemId, owner) {
 async function addItem(data) {
   const quantity = data.quantity === undefined ? 1 : data.quantity;
   assertValidQuantity(quantity);
+
+  await assertProductsAvailableInCountry([data.productId]);
 
   const cart = await findOrCreateCart(data);
   const existingItem = await prisma.cartItem.findFirst({

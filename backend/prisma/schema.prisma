@@ -146,6 +146,7 @@ model Product {
   stockMovements     StockMovement[]
   transferItems      StockTransferItem[]
   wishlist           Wishlist[]
+  countries          ProductCountry[]
 
   @@index([categoryId], map: "Product_categoryId_fkey")
   @@index([storeId], map: "Product_storeId_fkey")
@@ -723,6 +724,7 @@ model Country {
   status    String   @default("on_request") // "direct" | "on_request"
   isActive  Boolean  @default(true)
   cities    City[]
+  products  ProductCountry[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -782,4 +784,16 @@ model OrderRequestItem {
   orderRequest   OrderRequest @relation(fields: [orderRequestId], references: [id], onDelete: Cascade)
 
   @@index([orderRequestId], map: "OrderRequestItem_orderRequestId_idx")
+}
+
+// Disponibilite des produits par pays (aucune ligne = disponible partout)
+model ProductCountry {
+  productId String
+  countryId String
+  createdAt DateTime @default(now())
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  country   Country  @relation(fields: [countryId], references: [id], onDelete: Cascade)
+
+  @@id([productId, countryId])
+  @@index([countryId], map: "ProductCountry_countryId_idx")
 }

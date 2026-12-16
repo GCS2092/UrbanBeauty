@@ -28,6 +28,7 @@ const allLinks = [
   { to: '/admin/coupons',         label: 'Coupons',         icon: Ticket,                      adminOnly: true  },
   { to: '/admin/users',           label: 'Utilisateurs',    icon: Users,                       adminOnly: true  },
   { to: '/admin/settings',        label: 'Paramètres',      icon: Settings,                    adminOnly: true  },
+  { to: '/admin/product-countries', label: 'Produits par pays', icon: Globe, adminOnly: true },
   { to: '/admin/countries',       label: 'Pays & villes',   icon: Globe,                       adminOnly: true  },
   { to: '/admin/shipping',        label: 'Frais de livraison', icon: Truck,                     adminOnly: true  },
 ];

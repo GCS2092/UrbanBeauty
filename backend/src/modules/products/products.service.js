@@ -1,4 +1,5 @@
 const prisma = require('../../config/database');
+const { applyGeoFilter, isProductAvailableInCountry } = require('../geo/geo.service');
 const { parsePagination, buildPaginationResponse } = require('../../utils/pagination.utils');
 const {
   buildProductStoreFilter,
@@ -49,6 +50,8 @@ async function getProducts(query) {
     }),
   };
 
+  applyGeoFilter(where, query.geoCountry);
+
   const [total, products] = await Promise.all([
     prisma.product.count({ where }),
     prisma.product.findMany({
@@ -88,6 +91,8 @@ async function getProductFilters(query) {
       ],
     }),
   };
+
+  applyGeoFilter(where, query.geoCountry);
 
   const [priceAgg, variants] = await Promise.all([
     prisma.product.aggregate({ where, _min: { price: true }, _max: { price: true } }),
@@ -154,6 +159,8 @@ async function getProductBySlug(slug, query = {}) {
 
   const storeId = await resolveStoreIdForCatalog(query.storeId);
   if (!isProductVisibleForStore(product.storeId, storeId)) return null;
+
+  if (!(await isProductAvailableInCountry(product.id, query.geoCountry))) return null;
 
   return product;
 }

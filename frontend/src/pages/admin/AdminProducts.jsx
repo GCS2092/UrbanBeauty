@@ -4,6 +4,7 @@ import { API_URL } from "../../utils/constants";
 import StoreFilter from "../../components/admin/StoreFilter";
 import { useAdminStoreFilter } from "../../hooks/useAdminStoreFilter";
 import ProductImportExport from "../../components/admin/ProductImportExport";
+import ProductCountryField, { saveCountries } from "../../components/admin/ProductCountryField";
 const formatPrice = (p) => `${Number(p).toLocaleString("fr-FR")} FCFA`;
 
 // Nombre max de fichiers envoyés par requête (doit rester < limite backend, actuellement 30)
@@ -865,6 +866,7 @@ export default function AdminProducts() {
       await fetchAll();
       closeModal();
       showToast("Produit créé ✓");
+      await saveCountries(res, null, form.countryCodes, showToast);
     } catch (e) {
       showToast(e.message, "error");
     } finally {
@@ -893,6 +895,7 @@ export default function AdminProducts() {
       await fetchAll();
       closeModal();
       showToast("Produit modifié ✓");
+      await saveCountries(null, selected.id, form.countryCodes, showToast);
     } catch (e) {
       showToast(e.message, "error");
     } finally {
@@ -1658,6 +1661,12 @@ export default function AdminProducts() {
                   Les brouillons ne sont pas visibles sur le site. Les produits publiés apparaissent immédiatement.
                 </p>
               </div>
+
+              <ProductCountryField
+                productId={modal === "edit" ? selected?.id : null}
+                value={form.countryCodes}
+                onChange={(countryCodes) => setForm((p) => ({ ...p, countryCodes }))}
+              />
 
               {/* Toggles */}
               <div className="flex items-center justify-between py-1">

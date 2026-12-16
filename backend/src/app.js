@@ -4,7 +4,6 @@ const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
 const reportRoutes = require('./modules/reports/report.routes');
-const prisma = require('./config/database');
 
 const apiLimiter = require('./middlewares/rateLimit.middleware').apiLimiter;
 const requestLogger = require('./middlewares/logger.middleware');
@@ -40,6 +39,8 @@ const stockTransfersRoutes = require('./modules/stock-transfers/stock-transfers.
 const creditNotesRoutes = require('./modules/credit-notes/credit-notes.routes');
 const paymentsRoutes = require('./modules/payments/payments.routes');
 const sellersRoutes = require('./modules/sellers/sellers.routes');
+const { geoMiddleware } = require('./modules/geo/geo.context');
+const geoAdminRoutes = require('./modules/geo/geo.admin.routes');
 
 const app = express();
 
@@ -71,23 +72,12 @@ app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: false }));
 app.use(requestLogger);
 app.use(apiLimiter);
+app.use(geoMiddleware);
 
 app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
-});
-
-// ⚠️ TEMPORAIRE — route de diagnostic latence DB, à retirer après test
-app.get('/api/debug/db-latency', async (req, res) => {
-  try {
-    const start = Date.now();
-    await prisma.$queryRaw`SELECT 1`;
-    const duration = Date.now() - start;
-    res.json({ latencyMs: duration });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
 });
 
 app.get('/', (req, res) => {
@@ -127,6 +117,7 @@ app.use('/api/admin/stores', storesRoutes);
 app.use('/api/admin/stock-transfers', stockTransfersRoutes);
 app.use('/api/admin/credit-notes', creditNotesRoutes);
 app.use('/api/admin/reports', reportRoutes);
+app.use('/api/admin/geo', geoAdminRoutes);
 app.use('/api/sellers', sellersRoutes.router);
 app.use('/api/admin/sellers', sellersRoutes.adminRouter);
 
