@@ -49,6 +49,9 @@ export default function AdminProductCountries() {
       setBusy(false);
     }
   };
+  const setVisible = (productIds, isActive) => run(
+    () => geoApi.visibility(productIds, isActive),
+    isActive ? null : 'Masquer sur la boutique, dans tous les pays ?');
   const bulk = (mode, question) => run(() => geoApi.bulk({ productIds: ids, mode, countryCodes: codes }), question);
 
   const testCountry = async () => {
@@ -128,7 +131,7 @@ export default function AdminProductCountries() {
               <div className="flex-1 min-w-0">
                 <div className="font-medium text-stone-900 truncate">
                   {p.name}
-                  {!p.isActive && <span className="ml-2 text-xs text-stone-400">Inactif</span>}
+                  {!p.isActive && <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Masqué</span>}
                   {p.status === 'DRAFT' && <span className="ml-2 text-xs text-stone-400">Brouillon</span>}
                 </div>
                 <div className="flex flex-wrap gap-1 mt-1">
@@ -136,6 +139,8 @@ export default function AdminProductCountries() {
                   {p.countries.map((c) => <span key={c.code} className="text-xs px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">{c.name}</span>)}
                 </div>
               </div>
+              <button type="button" className={plain} disabled={busy}
+                onClick={() => setVisible([p.id], !p.isActive)}>{p.isActive ? 'Masquer' : 'Afficher'}</button>
               <button type="button" className={plain}
                 onClick={() => setEditing({ id: p.id, name: p.name, codes: p.countries.map((c) => c.code) })}>Gérer</button>
             </li>
@@ -159,6 +164,10 @@ export default function AdminProductCountries() {
           <div className="flex justify-between items-center">
             <p className="font-semibold text-stone-900">{ids.length} produit(s) : choisissez les pays</p>
             <button type="button" aria-label="Annuler la sélection" onClick={() => setIds([])}><X size={18} /></button>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className={primary} disabled={busy} onClick={() => setVisible(ids, false)}>Masquer</button>
+            <button type="button" className={plain} disabled={busy} onClick={() => setVisible(ids, true)}>Afficher</button>
           </div>
           <CountryPicker countries={countries} value={codes} onChange={setCodes} />
           <div className="flex flex-wrap gap-2">

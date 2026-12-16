@@ -30,4 +30,20 @@ router.get('/products/:id', handle((req) => geoService.getProductCountries(req.p
 router.put('/products/:id', handle((req) => geoService.setProductCountries(req.params.id, req.body && req.body.countryCodes)));
 router.put('/bulk', handle((req) => geoService.bulkUpdate(req.body || {})));
 
+// Masquer ou reafficher des produits sur la boutique (champ isActive)
+router.put('/visibility', handle(async (req) => {
+  const { productIds, isActive } = req.body || {};
+  if (!Array.isArray(productIds) || !productIds.length || productIds.length > 500 || typeof isActive !== 'boolean') {
+    const error = new Error('Demande invalide.');
+    error.status = 400;
+    throw error;
+  }
+  const prisma = require('../../config/database');
+  const result = await prisma.product.updateMany({
+    where: { id: { in: productIds.map(String) } },
+    data: { isActive },
+  });
+  return { updated: result.count };
+}));
+
 module.exports = router;
