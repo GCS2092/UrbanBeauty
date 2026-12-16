@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { Globe, Lock, Package, Search, MapPin, X } from 'lucide-react';
 import { geoApi } from '../../api/geo.api';
 import CountryPicker from '../../components/admin/CountryPicker';
+import BlockPanel from '../../components/admin/BlockPanel';
 
 const btn = 'px-4 py-2 rounded-xl text-sm font-medium border transition-colors disabled:opacity-40';
 const plain = `${btn} bg-white border-stone-200 text-stone-700 hover:bg-stone-50`;
@@ -135,14 +136,15 @@ export default function AdminProductCountries() {
                   {p.status === 'DRAFT' && <span className="ml-2 text-xs text-stone-400">Brouillon</span>}
                 </div>
                 <div className="flex flex-wrap gap-1 mt-1">
-                  {p.countries.length === 0 && <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Partout</span>}
+                  {p.blocked?.length > 0 && <span className="text-xs px-2 py-0.5 rounded-full bg-stone-900 text-white">Bloqué dans {p.blocked.length} pays</span>}
+                  {p.countries.length === 0 && !p.blocked?.length && <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Partout</span>}
                   {p.countries.map((c) => <span key={c.code} className="text-xs px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">{c.name}</span>)}
                 </div>
               </div>
               <button type="button" className={plain} disabled={busy}
                 onClick={() => setVisible([p.id], !p.isActive)}>{p.isActive ? 'Masquer' : 'Afficher'}</button>
               <button type="button" className={plain}
-                onClick={() => setEditing({ id: p.id, name: p.name, codes: p.countries.map((c) => c.code) })}>Gérer</button>
+                onClick={() => setEditing({ id: p.id, name: p.name, codes: p.countries.map((c) => c.code), blocked: p.blocked || [] })}>Gérer</button>
             </li>
           ))}
         </ul>
@@ -169,6 +171,8 @@ export default function AdminProductCountries() {
             <button type="button" className={primary} disabled={busy} onClick={() => setVisible(ids, false)}>Masquer</button>
             <button type="button" className={plain} disabled={busy} onClick={() => setVisible(ids, true)}>Afficher</button>
           </div>
+          <BlockPanel key={ids.join()} initial={[]} busy={busy}
+            onApply={(list) => run(() => geoApi.block(ids, list), 'Modifier le blocage des produits sélectionnés ?')} />
           <CountryPicker countries={countries} value={codes} onChange={setCodes} />
           <div className="flex flex-wrap gap-2">
             <button type="button" className={primary} disabled={busy || !codes.length}
@@ -177,7 +181,10 @@ export default function AdminProductCountries() {
             <button type="button" className={plain} disabled={busy || !codes.length}
               onClick={() => bulk('remove', 'Retirer ces pays ? Un produit sans aucun pays redevient disponible partout.')}>Retirer ces pays</button>
             <button type="button" className={plain} disabled={busy}
-              onClick={() => bulk('clear', 'Rendre ces produits disponibles partout ?')}>Disponible partout</button>
+              onClick={() => run(async () => {
+                await geoApi.bulk({ productIds: ids, mode: 'clear' });
+                await geoApi.block(ids, []);
+              }, 'Rendre ces produits disponibles partout ?')}>Disponible partout</button>
           </div>
         </div>
       )}
@@ -190,6 +197,8 @@ export default function AdminProductCountries() {
             <p className="text-sm text-stone-500">
               {editing.codes.length ? `Visible uniquement dans ${editing.codes.length} pays.` : 'Aucun pays choisi : visible partout.'}
             </p>
+            <BlockPanel initial={editing.blocked} busy={busy}
+              onApply={(list) => run(() => geoApi.block([editing.id], list))} />
             <div className="flex justify-end gap-2">
               <button type="button" className={plain} onClick={() => setEditing(null)}>Annuler</button>
               <button type="button" className={primary} disabled={busy}

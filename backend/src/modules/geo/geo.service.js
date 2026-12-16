@@ -23,8 +23,8 @@ function buildGeoFilter(countryCode) {
   if (!isEnabled() || !code) return null;
   return {
     OR: [
-      { countries: { none: {} } },
-      { countries: { some: { country: { code } } } },
+      { countries: { none: {} }, blockedCountries: { none: { code } } },
+      { countries: { some: { country: { code } } }, blockedCountries: { none: { code } } },
     ],
   };
 }
@@ -40,6 +40,7 @@ function applyGeoFilter(where, countryCode) {
 async function isProductAvailableInCountry(productId, countryCode) {
   const code = normalizeCode(countryCode);
   if (!isEnabled() || !code) return true;
+  if (await prisma.productBlockedCountry.count({ where: { productId, code } })) return false;
   const rows = await prisma.productCountry.findMany({
     where: { productId },
     select: { country: { select: { code: true } } },
@@ -52,6 +53,12 @@ async function isProductAvailableInCountry(productId, countryCode) {
 async function assertProductsAvailableInCountry(productIds, countryCode) {
   const code = normalizeCode(countryCode === undefined ? getRequestCountry() : countryCode);
   if (!isEnabled() || !code || !productIds || productIds.length === 0) return;
+
+  const blocked = await prisma.productBlockedCountry.findFirst({
+    where: { productId: { in: productIds }, code },
+    select: { product: { select: { name: true } } },
+  });
+  if (blocked) throw httpError('Le produit ' + blocked.product.name + ' n\'est pas disponible dans votre pays.', 400);
 
   const rows = await prisma.productCountry.findMany({
     where: { productId: { in: productIds } },
@@ -87,6 +94,7 @@ const PRODUCT_SELECT = {
   slug: true,
   status: true,
   isActive: true,
+  blockedCountries: { select: { code: true } },
   countries: { select: { country: { select: { code: true, name: true } } } },
 };
 
@@ -101,6 +109,7 @@ function toView(product) {
     slug: product.slug,
     status: product.status,
     isActive: product.isActive,
+    blocked: (product.blockedCountries || []).map((b) => b.code),
     restricted: countries.length > 0,
     countries,
   };

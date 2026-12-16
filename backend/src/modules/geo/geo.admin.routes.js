@@ -46,4 +46,27 @@ router.put('/visibility', handle(async (req) => {
   return { updated: result.count };
 }));
 
+// Pays bloques : le produit reste visible partout ailleurs (liste vide = aucun blocage)
+router.put('/block', handle(async (req) => {
+  const { productIds, countryCodes } = req.body || {};
+  const valid = Array.isArray(productIds) && productIds.length > 0 && productIds.length <= 500
+    && Array.isArray(countryCodes) && countryCodes.every((c) => /^[A-Z]{2}$/.test(c));
+  if (!valid) {
+    const error = new Error('Demande invalide.');
+    error.status = 400;
+    throw error;
+  }
+  const prisma = require('../../config/database');
+  const found = await prisma.product.findMany({ where: { id: { in: productIds.map(String) } }, select: { id: true } });
+  const ids = found.map((p) => p.id);
+  await prisma.$transaction([
+    prisma.productBlockedCountry.deleteMany({ where: { productId: { in: ids } } }),
+    prisma.productBlockedCountry.createMany({
+      data: ids.flatMap((productId) => countryCodes.map((code) => ({ productId, code }))),
+      skipDuplicates: true,
+    }),
+  ]);
+  return { updated: ids.length };
+}));
+
 module.exports = router;
