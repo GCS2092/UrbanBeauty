@@ -139,7 +139,7 @@ export default function AdminAudit() {
         )}
       </div>
 
-      <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
+      <Pagination page={page} totalPages={totalPages} onPageChange={setPage} total={data?.total || 0} limit={30} />
     </div>
   );
 }

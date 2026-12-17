@@ -519,7 +519,7 @@ export default function AdminOrders() {
         )}
       </div>
 
-      <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
+      <Pagination page={page} totalPages={totalPages} onPageChange={setPage} total={data?.total || 0} limit={20} />
 
       {/* Modal statut commande */}
       {statusModal && selected && (

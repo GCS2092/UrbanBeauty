@@ -122,7 +122,7 @@ export default function Products() {
 
         <div>
           <ProductGrid products={products} loading={isLoading} />
-          <Pagination page={filters.page} totalPages={totalPages} onPageChange={setPage} />
+          <Pagination page={filters.page} totalPages={totalPages} onPageChange={setPage} total={data?.total || 0} />
         </div>
       </div>
 
