@@ -100,6 +100,7 @@ model Address {
 }
 
 model Category {
+  blockedCountries CategoryBlockedCountry[]
   id        String    @id @default(cuid())
   name      String
   slug      String    @unique
@@ -806,4 +807,12 @@ model ProductBlockedCountry {
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@id([productId, code])
+}
+
+model CategoryBlockedCountry {
+  categoryId String
+  code       String   @db.VarChar(2)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([categoryId, code])
 }

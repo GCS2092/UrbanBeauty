@@ -23,8 +23,8 @@ function buildGeoFilter(countryCode) {
   if (!isEnabled() || !code) return null;
   return {
     OR: [
-      { countries: { none: {} }, blockedCountries: { none: { code } } },
-      { countries: { some: { country: { code } } }, blockedCountries: { none: { code } } },
+      { countries: { none: {} }, blockedCountries: { none: { code } }, category: { blockedCountries: { none: { code } } } },
+      { countries: { some: { country: { code } } }, blockedCountries: { none: { code } }, category: { blockedCountries: { none: { code } } } },
     ],
   };
 }
@@ -40,6 +40,7 @@ function applyGeoFilter(where, countryCode) {
 async function isProductAvailableInCountry(productId, countryCode) {
   const code = normalizeCode(countryCode);
   if (!isEnabled() || !code) return true;
+  if (await prisma.product.count({ where: { id: productId, category: { blockedCountries: { some: { code } } } } })) return false;
   if (await prisma.productBlockedCountry.count({ where: { productId, code } })) return false;
   const rows = await prisma.productCountry.findMany({
     where: { productId },
@@ -57,6 +58,12 @@ async function assertProductsAvailableInCountry(productIds, countryCode) {
   }
   const code = normalizeCode(countryCode === undefined ? getRequestCountry() : countryCode);
   if (!isEnabled() || !code || !productIds || productIds.length === 0) return;
+
+  const byCategory = await prisma.product.findFirst({
+    where: { id: { in: productIds }, category: { blockedCountries: { some: { code } } } },
+    select: { name: true },
+  });
+  if (byCategory) throw httpError('Le produit ' + byCategory.name + ' n\'est pas disponible dans votre pays.', 400);
 
   const blocked = await prisma.productBlockedCountry.findFirst({
     where: { productId: { in: productIds }, code },

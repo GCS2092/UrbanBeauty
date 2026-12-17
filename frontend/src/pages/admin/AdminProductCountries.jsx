@@ -6,6 +6,7 @@ import { geoApi } from '../../api/geo.api';
 import CountryPicker from '../../components/admin/CountryPicker';
 import BlockPanel from '../../components/admin/BlockPanel';
 import GeoInsights from '../../components/admin/GeoInsights';
+import CategoryRules from '../../components/admin/CategoryRules';
 
 const btn = 'px-4 py-2 rounded-xl text-sm font-medium border transition-colors disabled:opacity-40';
 const plain = `${btn} bg-white border-stone-200 text-stone-700 hover:bg-stone-50`;
@@ -101,6 +102,8 @@ export default function AdminProductCountries() {
           </button>
         ))}
       </div>
+
+      <CategoryRules />
 
       <GeoInsights />
 
