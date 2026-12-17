@@ -29,6 +29,11 @@ export default function ProductCard({ product }) {
   const hasDiscount = product.comparePrice && product.comparePrice > product.price;
   const isOutOfStock = product.stock === 0;
   const lowStock = product.stock > 0 && product.stock <= 5;
+  
+  // Badge "Nouveau" pour les produits de moins de 30 jours
+  const isNewProduct = product.createdAt 
+    ? (Date.now() - new Date(product.createdAt).getTime()) < 30 * 24 * 60 * 60 * 1000 
+    : false;
 
   const handleAddToCart = async (e) => {
     e.preventDefault();
@@ -138,6 +143,11 @@ export default function ProductCard({ product }) {
 
           {/* Badges */}
           <div className="absolute top-2 left-2 flex flex-col gap-1 z-10">
+            {isNewProduct && (
+              <span className="bg-rose-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
+                Nouveau
+              </span>
+            )}
             {isOutOfStock && (
               <span className="bg-stone-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
                 Rupture
