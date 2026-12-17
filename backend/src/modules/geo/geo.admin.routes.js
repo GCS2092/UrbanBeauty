@@ -8,6 +8,7 @@ const geoService = require('./geo.service');
 const router = express.Router();
 
 router.use(authenticate, requireAdmin);
+router.use(require('./geo.extra'));
 
 const handle = (fn) => async (req, res, next) => {
   try {

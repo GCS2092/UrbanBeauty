@@ -5,6 +5,7 @@ import { Globe, Lock, Package, Search, MapPin, X } from 'lucide-react';
 import { geoApi } from '../../api/geo.api';
 import CountryPicker from '../../components/admin/CountryPicker';
 import BlockPanel from '../../components/admin/BlockPanel';
+import GeoInsights from '../../components/admin/GeoInsights';
 
 const btn = 'px-4 py-2 rounded-xl text-sm font-medium border transition-colors disabled:opacity-40';
 const plain = `${btn} bg-white border-stone-200 text-stone-700 hover:bg-stone-50`;
@@ -100,6 +101,8 @@ export default function AdminProductCountries() {
           </button>
         ))}
       </div>
+
+      <GeoInsights />
 
       <div className="relative">
         <Search size={16} className="absolute left-3 top-3 text-stone-400" />

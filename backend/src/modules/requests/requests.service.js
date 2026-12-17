@@ -1,5 +1,6 @@
 const prisma = require('../../config/database');
 const { reserveStockItems, releaseReservation } = require('../products/stock.service');
+const { assertProductsAvailableInCountry } = require('../geo/geo.service');
 const cartService = require('../cart/cart.service');
 const { isValidPhone, normalizePhone } = require('../../utils/phone.utils');
 const { sendEmail } = require('../../config/email');
@@ -153,6 +154,13 @@ async function submitOrderRequest(data) {
   if (!cart || !cart.items?.length) {
     throw httpError('Votre panier est vide.', 400);
   }
+
+  // Refuse les produits masques ou indisponibles dans le pays detecte
+  const productIds = cart.items.map((i) => i.productId);
+  if (await prisma.product.count({ where: { id: { in: productIds }, isActive: false } })) {
+    throw httpError('Un produit de votre panier n’est plus disponible.');
+  }
+  await assertProductsAvailableInCountry(productIds);
 
   // Snapshot : prix/noms depuis la base, jamais depuis le client.
   const trustedItems = cart.items.map((item) => {

@@ -1,8 +1,11 @@
 const prisma = require('../../config/database');
 
+const { buildGeoFilter } = require('../geo/geo.service');
+const { getRequestCountry } = require('../geo/geo.context');
+
 async function getWishlist(userId) {
   return prisma.wishlist.findMany({
-    where: { userId },
+    where: { userId, product: { isActive: true, ...(buildGeoFilter(getRequestCountry()) || {}) } },
     include: { product: { include: { images: true } } },
     orderBy: { createdAt: 'desc' },
   });
