@@ -51,6 +51,10 @@ async function isProductAvailableInCountry(productId, countryCode) {
 
 // Utilise le pays de la requete en cours (AsyncLocalStorage) si aucun pays n'est fourni
 async function assertProductsAvailableInCountry(productIds, countryCode) {
+  if (productIds && productIds.length) {
+    const hiddenCount = await prisma.product.count({ where: { id: { in: productIds }, isActive: false } });
+    if (hiddenCount) throw httpError('Un produit de votre panier n\'est plus disponible.', 400);
+  }
   const code = normalizeCode(countryCode === undefined ? getRequestCountry() : countryCode);
   if (!isEnabled() || !code || !productIds || productIds.length === 0) return;
 
