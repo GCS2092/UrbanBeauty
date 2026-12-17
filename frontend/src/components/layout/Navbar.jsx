@@ -1,9 +1,10 @@
 ﻿import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { ShoppingBag, Heart, Bell, User, Menu, X, Tag, Search, Timer } from 'lucide-react';
+import { ShoppingBag, Heart, Bell, User, Menu, X, Tag, Search, Timer, Moon, Sun } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import useAuthStore from '../../store/authStore';
 import useCartStore from '../../store/cartStore';
 import useUiStore from '../../store/uiStore';
+import useThemeStore from '../../store/themeStore';
 import { useAuth } from '../../context/AuthContext';
 import { couponsApi } from '../../api/coupons.api';
 import { STORE_ID } from '../../utils/constants';
@@ -71,12 +72,23 @@ export default function Navbar() {
   const { isAuthenticated, user, token } = useAuthStore();
   const { getTotalItems, cart } = useCartStore();
   const { mobileMenuOpen, openMobileMenu, closeMobileMenu } = useUiStore();
+  const { theme, toggleTheme } = useThemeStore();
   const { logout } = useAuth();
   const navigate = useNavigate();
   const [profileOpen, setProfileOpen] = useState(false);
   const [promoCoupons, setPromoCoupons] = useState([]);
   const [currentPromoIndex, setCurrentPromoIndex] = useState(0);
   const [visible, setVisible] = useState(true);
+
+  // Appliquer le thème au document
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+  }, [theme]);
 
   // Suivi de commande — champ inline dans le header
   const [trackNumber, setTrackNumber] = useState('');
@@ -195,6 +207,16 @@ export default function Navbar() {
 
           {/* Actions */}
           <div className="flex items-center gap-1 shrink-0">
+
+            {/* Toggle thème */}
+            <button
+              onClick={toggleTheme}
+              className="p-2 text-stone-600 hover:text-stone-900 hover:bg-stone-100 rounded-lg transition-colors hidden md:block"
+              aria-label={theme === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'}
+              title={theme === 'dark' ? 'Mode clair' : 'Mode sombre'}
+            >
+              {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
+            </button>
 
             {/* Panier — desktop uniquement */}
             <Link
@@ -337,6 +359,15 @@ export default function Navbar() {
         {/* Menu mobile déroulant */}
         {mobileMenuOpen && (
           <div className="md:hidden border-t border-stone-100 py-4 flex flex-col gap-1">
+            {/* Toggle thème mobile */}
+            <button
+              onClick={() => { toggleTheme(); }}
+              className="flex items-center gap-2 text-sm font-medium px-3 py-2.5 rounded-xl text-stone-600 hover:bg-stone-50 transition-colors"
+            >
+              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+              {theme === 'dark' ? 'Mode clair' : 'Mode sombre'}
+            </button>
+
             {navLinks.map((link) => (
               <NavLink
                 key={link.to}

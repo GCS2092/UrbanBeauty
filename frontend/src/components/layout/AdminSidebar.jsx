@@ -1,13 +1,14 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { NavLink, Link } from 'react-router-dom';
 import {
   LayoutDashboard, Package, ShoppingBag,
   Tag, Ticket, Users, LogOut, Menu, X, Sparkles,
   CreditCard, Settings, BookOpen, FileText, Shield, Store,
-  ArrowRightLeft, FileSpreadsheet, Truck, Timer, Globe
+  ArrowRightLeft, FileSpreadsheet, Truck, Timer, Globe, Moon, Sun
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import useAuthStore from '../../store/authStore';
+import useThemeStore from '../../store/themeStore';
 
 const allLinks = [
   { to: '/admin',                 label: 'Dashboard',       icon: LayoutDashboard, end: true,  adminOnly: false },
@@ -36,10 +37,21 @@ const allLinks = [
 export default function AdminSidebar() {
   const { logout } = useAuth();
   const { user } = useAuthStore();
+  const { theme, toggleTheme } = useThemeStore();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const isAdmin = user?.role === 'ADMIN';
   const links = allLinks.filter(l => !l.adminOnly || isAdmin);
+
+  // Appliquer le thème au document
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+  }, [theme]);
 
   const SidebarContent = () => (
     <div className="flex flex-col h-full">
@@ -90,7 +102,16 @@ export default function AdminSidebar() {
       </nav>
 
       {/* Footer */}
-      <div className="px-3 py-4 border-t border-white/10">
+      <div className="px-3 py-4 border-t border-white/10 space-y-2">
+        <button
+          onClick={toggleTheme}
+          className="group flex items-center gap-3 px-3 py-2.5 w-full rounded-xl text-sm text-stone-400 hover:bg-white/5 hover:text-stone-300 border border-transparent hover:border-white/10 transition-all duration-200"
+        >
+          <div className="w-7 h-7 rounded-lg bg-white/5 group-hover:bg-white/10 flex items-center justify-center transition-all">
+            {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
+          </div>
+          {theme === 'dark' ? 'Mode clair' : 'Mode sombre'}
+        </button>
         <button
           onClick={logout}
           className="group flex items-center gap-3 px-3 py-2.5 w-full rounded-xl text-sm text-stone-400 hover:bg-red-500/10 hover:text-red-400 border border-transparent hover:border-red-500/20 transition-all duration-200"
