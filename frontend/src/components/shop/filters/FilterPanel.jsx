@@ -28,6 +28,28 @@ export default function FilterPanel({ filters, setFilters, toggleArrayValue, cat
   return (
     <div className="space-y-6">
 
+      <div className="pb-5 border-b border-stone-100">
+        <h3 className="text-sm font-semibold text-stone-800 mb-3">Public</h3>
+        <div className="flex flex-wrap gap-2">
+          {[['', 'Tous'], ['femme', 'Femme'], ['homme', 'Homme'], ['mixte', 'Mixte']].map(([v, label]) => {
+            const on = String(filters.gender || '').toLowerCase() === v;
+            return (
+              <button
+                key={v || 'all'}
+                type="button"
+                onClick={() => setFilters({ gender: v })}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                  on ? 'bg-stone-900 text-white border-stone-900' : 'border-stone-200 text-stone-600 hover:border-stone-400'
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+        <p className="text-xs text-stone-400 mt-2">Femme et Homme incluent aussi les produits mixtes.</p>
+      </div>
+
       <div>
         <h3 className="text-sm font-semibold text-stone-800 mb-3">Catégorie</h3>
         <div className="space-y-1">

@@ -8,7 +8,7 @@ export default function ActiveFilterChips({ filters, setFilters, toggleArrayValu
     chips.push({ label: cat?.name || filters.category, onRemove: () => setFilters({ category: '' }) });
   }
   if (filters.gender) {
-    chips.push({ label: filters.gender.toLowerCase() === 'homme' ? 'Hommes' : 'Femmes', onRemove: () => setFilters({ gender: '' }) });
+    chips.push({ label: ({ homme: 'Hommes', mixte: 'Mixte' })[filters.gender.toLowerCase()] || 'Femmes', onRemove: () => setFilters({ gender: '' }) });
   }
   if (filters.minPrice || filters.maxPrice) {
     chips.push({

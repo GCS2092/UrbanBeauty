@@ -28,6 +28,7 @@ async function getProducts(query) {
     ...(query.featured === 'true' || query.featured === true ? { isFeatured: true } : {}),
     ...(query.category && { category: query.includeChildren === 'false' ? { slug: query.category } : { OR: [{ slug: query.category }, { parent: { slug: query.category } }] } }),
     ...(['FEMME', 'HOMME'].includes(String(query.gender).toUpperCase()) && { gender: { in: [String(query.gender).toUpperCase(), 'MIXTE'] } }),
+    ...(String(query.gender).toUpperCase() === 'MIXTE' && { gender: 'MIXTE' }),
     ...(query.search && {
       OR: [
         { name: { contains: query.search } },
@@ -86,6 +87,7 @@ async function getProductFilters(query) {
     ...storeFilter,
     ...(query.category && { category: query.includeChildren === 'false' ? { slug: query.category } : { OR: [{ slug: query.category }, { parent: { slug: query.category } }] } }),
     ...(['FEMME', 'HOMME'].includes(String(query.gender).toUpperCase()) && { gender: { in: [String(query.gender).toUpperCase(), 'MIXTE'] } }),
+    ...(String(query.gender).toUpperCase() === 'MIXTE' && { gender: 'MIXTE' }),
     ...(query.search && {
       OR: [
         { name: { contains: query.search } },

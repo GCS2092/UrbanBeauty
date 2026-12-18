@@ -1,4 +1,4 @@
-const TABS = [['', 'Tous'], ['femme', 'Femmes'], ['homme', 'Hommes']];
+const TABS = [['', 'Tous'], ['femme', 'Femmes'], ['homme', 'Hommes'], ['mixte', 'Mixte']];
 
 export default function GenderTabs({ value = '', onChange }) {
   return (

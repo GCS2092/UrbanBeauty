@@ -6,7 +6,7 @@ import { getCategoryTheme } from '../../../utils/categoryTheme';
 import CategorySection from '../../home/CategorySection';
 import CategoryUniverses from './CategoryUniverses';
 
-const GENDERS = [['', 'Tous'], ['femme', 'Femmes'], ['homme', 'Hommes']];
+const GENDERS = [['', 'Tous'], ['femme', 'Femmes'], ['homme', 'Hommes'], ['mixte', 'Mixte']];
 
 function Pill({ on, color, onClick, children }) {
   return (
