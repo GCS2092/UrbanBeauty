@@ -7,6 +7,7 @@ export function useProductFilters() {
   const filters = useMemo(() => ({
     search: searchParams.get('search') || '',
     category: searchParams.get('category') || '',
+    gender: searchParams.get('gender') || '',
     minPrice: searchParams.get('minPrice') || '',
     maxPrice: searchParams.get('maxPrice') || '',
     size: (searchParams.get('size') || '').split(',').filter(Boolean),
@@ -54,6 +55,7 @@ export function useProductFilters() {
 
   const activeCount =
     (filters.category ? 1 : 0) +
+    (filters.gender ? 1 : 0) +
     (filters.minPrice || filters.maxPrice ? 1 : 0) +
     filters.size.length +
     filters.color.length +

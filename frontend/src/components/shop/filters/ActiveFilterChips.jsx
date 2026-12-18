@@ -7,6 +7,9 @@ export default function ActiveFilterChips({ filters, setFilters, toggleArrayValu
     const cat = categories?.find((c) => c.slug === filters.category);
     chips.push({ label: cat?.name || filters.category, onRemove: () => setFilters({ category: '' }) });
   }
+  if (filters.gender) {
+    chips.push({ label: filters.gender.toLowerCase() === 'homme' ? 'Hommes' : 'Femmes', onRemove: () => setFilters({ gender: '' }) });
+  }
   if (filters.minPrice || filters.maxPrice) {
     chips.push({
       label: `${filters.minPrice || '0'} – ${filters.maxPrice || '∞'} FCFA`,

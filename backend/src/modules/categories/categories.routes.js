@@ -46,6 +46,15 @@ router.get('/admin/tree', authenticate, requireAdmin, async (req, res, next) => 
   }
 });
 
+// Liste a plat pour les formulaires (declaree avant '/:id')
+router.get('/flat', apiLimiter, async (req, res, next) => {
+  try {
+    res.json(await require('./categories.service').getFlat());
+  } catch (error) {
+    next(error);
+  }
+});
+
 router.get('/', apiLimiter, categoriesController.getCategories);
 
 /**

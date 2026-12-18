@@ -1,4 +1,4 @@
-﻿import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { ShoppingBag, Heart, Bell, User, Menu, X, Tag, Search, Timer, Moon, Sun, ChevronDown } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import useAuthStore from '../../store/authStore';
@@ -110,6 +110,8 @@ export default function Navbar() {
 
   const navLinks = [
     { to: '/', label: 'Accueil' },
+    { to: '/products?gender=femme', label: 'Femmes' },
+    { to: '/products?gender=homme', label: 'Hommes' },
     ...categories.map(cat => ({
       to: `/products?category=${cat.slug}`,
       label: cat.name,

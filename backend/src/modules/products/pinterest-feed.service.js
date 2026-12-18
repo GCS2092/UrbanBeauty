@@ -16,6 +16,9 @@ const GPC_MAP = {
   'imprime brode': 'Apparel & Accessories > Clothing > Dresses',
   'imprimé & brodé': 'Apparel & Accessories > Clothing > Dresses',
   'kafka': 'Apparel & Accessories > Clothing > Dresses', // Kaftan
+  'robe kaftan': 'Apparel & Accessories > Clothing > Dresses',
+  'robes': 'Apparel & Accessories > Clothing > Dresses',
+  'robes wax': 'Apparel & Accessories > Clothing > Dresses',
   'motif tie-dye': 'Apparel & Accessories > Clothing > Dresses',
   'stripe chic': 'Apparel & Accessories > Clothing > Dresses',
   'tie-dye': 'Apparel & Accessories > Clothing > Dresses',

@@ -4,6 +4,7 @@ import { Check } from 'lucide-react';
 import { productsApi } from '../../../api/products.api';
 import { STORE_ID } from '../../../utils/constants';
 import { formatPrice } from '../../../utils/formatPrice';
+import CategoryFilterTree from './CategoryFilterTree';
 
 const COLOR_SWATCHES = {
   noir: '#1c1917', blanc: '#ffffff', rouge: '#e11d48', bleu: '#2563eb',
@@ -13,9 +14,9 @@ const COLOR_SWATCHES = {
 
 export default function FilterPanel({ filters, setFilters, toggleArrayValue, categories }) {
   const { data: options } = useQuery({
-    queryKey: ['product-filters', { category: filters.category, search: filters.search, storeId: STORE_ID }],
+    queryKey: ['product-filters', { category: filters.category, gender: filters.gender, search: filters.search, storeId: STORE_ID }],
     queryFn: () =>
-      productsApi.getFilters({ category: filters.category, search: filters.search, storeId: STORE_ID }).then((r) => r.data),
+      productsApi.getFilters({ category: filters.category, gender: filters.gender, search: filters.search, storeId: STORE_ID }).then((r) => r.data),
   });
 
   const [minPrice, setMinPrice] = useState(filters.minPrice);
@@ -38,17 +39,7 @@ export default function FilterPanel({ filters, setFilters, toggleArrayValue, cat
           >
             Toutes les catégories
           </button>
-          {categories?.map((cat) => (
-            <button
-              key={cat.id}
-              onClick={() => setFilters({ category: cat.slug })}
-              className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
-                filters.category === cat.slug ? 'bg-rose-50 text-rose-600 font-medium' : 'text-stone-600 hover:bg-stone-50'
-              }`}
-            >
-              {cat.name}
-            </button>
-          ))}
+          <CategoryFilterTree categories={categories} active={filters.category} onSelect={(slug) => setFilters({ category: slug })} />
         </div>
       </div>
 

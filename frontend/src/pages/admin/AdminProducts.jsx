@@ -5,6 +5,7 @@ import StoreFilter from "../../components/admin/StoreFilter";
 import { useAdminStoreFilter } from "../../hooks/useAdminStoreFilter";
 import ProductImportExport from "../../components/admin/ProductImportExport";
 import ProductCountryField, { saveCountries } from "../../components/admin/ProductCountryField";
+import CategoryOptions from '../../components/admin/CategoryOptions';
 const formatPrice = (p) => `${Number(p).toLocaleString("fr-FR")} FCFA`;
 
 // Nombre max de fichiers envoyés par requête (doit rester < limite backend, actuellement 30)
@@ -613,6 +614,7 @@ export default function AdminProducts() {
     reservationMinutes: "",
     stock: "",
     categoryId: "",
+      gender: "MIXTE",
     storeId: "", // ← NOUVEAU
     supplierId: "", // ← NOUVEAU (fournisseur)
     status: "DRAFT", // ← NOUVEAU
@@ -685,7 +687,7 @@ export default function AdminProducts() {
         fetch(`${API_URL}/api/products/admin/all?${productParams}`, {
           headers: { Authorization: `Bearer ${token}` },
         }),
-        fetch(`${API_URL}/api/categories`),
+        fetch(`${API_URL}/api/categories/flat`),
         fetch(`${API_URL}/api/admin/stores`, {
           // ← NOUVEAU
           headers: { Authorization: `Bearer ${token}` },
@@ -732,6 +734,7 @@ export default function AdminProducts() {
       reservationMinutes: p.reservationMinutes || "",
       stock: p.stock,
       categoryId: p.categoryId || "",
+      gender: p.gender || "MIXTE",
       storeId: p.storeId || "", // ← NOUVEAU
       supplierId: p.supplierId || "", // ← NOUVEAU (fournisseur)
       status: p.status || "DRAFT", // ← NOUVEAU
@@ -823,6 +826,7 @@ export default function AdminProducts() {
         form.reservationMinutes !== "" ? Number(form.reservationMinutes) : null,
       stock: totalVariantStock,
       categoryId: form.categoryId,
+          gender: form.gender || "MIXTE",
       supplierId: form.supplierId || null,
       storeId: form.storeId || null,
       status: form.status, // ← NOUVEAU
@@ -1456,12 +1460,8 @@ export default function AdminProducts() {
                         onChange={handleChange}
                         className={inputClass("categoryId")}
                       >
-                        <option value="">— Choisir —</option>
-                        {categories.map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.name}
-                          </option>
-                        ))}
+                        <option value="">Choisir une catégorie</option>
+                        <CategoryOptions categories={categories} />
                       </select>
                       <button
                         type="button"
@@ -1494,12 +1494,8 @@ export default function AdminProducts() {
                       onChange={handleChange}
                       className={inputClass("categoryId")}
                     >
-                      <option value="">— Choisir —</option>
-                      {categories.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
+                      <option value="">Choisir une catégorie</option>
+                        <CategoryOptions categories={categories} />
                     </select>
                     <button
                       type="button"
@@ -1517,6 +1513,23 @@ export default function AdminProducts() {
                   )}
                 </div>
               )}
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Public visé</label>
+                <div className="flex gap-2">
+                  {[["FEMME", "Femme"], ["HOMME", "Homme"], ["MIXTE", "Mixte"]].map(([v, l]) => (
+                    <button
+                      key={v}
+                      type="button"
+                      onClick={() => setForm((prev) => ({ ...prev, gender: v }))}
+                      className={`flex-1 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${form.gender === v ? "bg-black text-white border-black" : "border-gray-200 text-gray-600 hover:bg-gray-50"}`}
+                    >
+                      {l}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-xs text-gray-400 mt-1">Mixte = visible dans les rayons Femme et Homme (parfums, montres...)</p>
+              </div>
 
               {/* ← NOUVEAU : Sélecteur boutique (toujours visible) */}
               <div className="rounded-xl border border-blue-100 bg-blue-50 p-3">

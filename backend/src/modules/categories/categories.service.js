@@ -51,19 +51,22 @@ async function getCategories(query = {}) {
 
   // Avec un storeId : la categorie (ou l'une de ses sous-categories) doit avoir des produits actifs
   if (storeId) {
-    const productFilter = { some: { isActive: true, ...buildProductStoreFilter(storeId) } };
+    const productFilter = { some: { isActive: true, status: 'PUBLISHED', ...buildProductStoreFilter(storeId) } };
     baseWhere.OR = [
       { products: productFilter },
       { children: { some: { isActive: true, products: productFilter } } },
     ];
   }
 
+  // Sous-categories : seulement celles qui ont des produits publies (sinon onglets et filtres vides)
+  const publishedFilter = { some: { isActive: true, status: 'PUBLISHED', ...(storeId ? buildProductStoreFilter(storeId) : {}) } };
+
   return prisma.category.findMany({
     where: baseWhere,
     orderBy: { displayOrder: 'asc' },
     include: includeChildren === 'true' ? {
       children: {
-        where: { isActive: true },
+        where: { isActive: true, products: publishedFilter },
         orderBy: { displayOrder: 'asc' },
       },
     } : undefined,
@@ -127,7 +130,24 @@ async function getAdminTree() {
   });
 }
 
+// Liste a plat (formulaires produit) : chemin complet + isLeaf (une feuille peut recevoir des produits)
+async function getFlat() {
+  const rows = await prisma.category.findMany({
+    where: { isActive: true },
+    orderBy: [{ displayOrder: 'asc' }, { name: 'asc' }],
+    select: { id: true, name: true, slug: true, parentId: true, isActive: true, themeColor: true, displayOrder: true },
+  });
+  const byId = new Map(rows.map((c) => [c.id, c]));
+  const parents = new Set(rows.map((c) => c.parentId).filter(Boolean));
+  return rows.map((c) => ({
+    ...c,
+    path: c.parentId && byId.get(c.parentId) ? byId.get(c.parentId).name + ' › ' + c.name : c.name,
+    isLeaf: !parents.has(c.id),
+  }));
+}
+
 module.exports = {
+  getFlat,
   getAdminTree,
   getCategories,
   getCategoryById,

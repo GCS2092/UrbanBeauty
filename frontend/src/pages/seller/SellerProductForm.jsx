@@ -1,10 +1,11 @@
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { sellersApi } from '../../api/sellers.api';
 import { categoriesApi } from '../../api/categories.api';
 import { toast } from 'sonner';
 import api from '../../api/axios';
 import { Info, Banknote, ImageIcon, ToggleLeft, X, Star } from 'lucide-react';
+import CategoryOptions from '../../components/admin/CategoryOptions';
 
 export default function SellerProductForm() {
   const { id } = useParams();
@@ -18,6 +19,7 @@ export default function SellerProductForm() {
     price: '',
     stock: '',
     categoryId: '',
+    gender: 'MIXTE',
     purchasePrice: '',
     lowStockAlert: '5',
     reservationMinutes: '',
@@ -40,7 +42,7 @@ export default function SellerProductForm() {
 
   const loadCategories = async () => {
     try {
-      const { data } = await categoriesApi.getAll();
+      const { data } = await categoriesApi.getFlat();
       setCategories(data.data || data);
     } catch (err) {
       toast.error('Erreur chargement catégories');
@@ -59,6 +61,7 @@ export default function SellerProductForm() {
           price: product.price,
           stock: product.stock,
           categoryId: product.categoryId,
+          gender: product.gender || 'MIXTE',
           purchasePrice: product.purchasePrice || '',
           lowStockAlert: product.lowStockAlert || '5',
           reservationMinutes: product.reservationMinutes || '',
@@ -273,11 +276,23 @@ export default function SellerProductForm() {
               className="w-full border border-stone-200 rounded-lg px-4 py-2.5 sm:py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
             >
               <option value="">Sélectionnez une catégorie</option>
-              {categories.map(cat => (
-                <option key={cat.id} value={cat.id}>{cat.name}</option>
-              ))}
+              <CategoryOptions categories={categories} />
             </select>
           </div>
+        </div>
+
+        <div className="bg-white border border-stone-200 rounded-xl p-5 sm:p-6">
+          <label className="block text-sm font-medium text-stone-700 mb-1">Public visé</label>
+          <select
+            name="gender"
+            value={formData.gender}
+            onChange={handleChange}
+            className="w-full border border-stone-200 rounded-lg px-4 py-2.5 sm:py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
+          >
+            <option value="FEMME">Femme</option>
+            <option value="HOMME">Homme</option>
+            <option value="MIXTE">Mixte (femme et homme)</option>
+          </select>
         </div>
 
         {/* Prix et stock */}

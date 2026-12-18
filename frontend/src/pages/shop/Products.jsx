@@ -12,6 +12,7 @@ import FilterPanel from '../../components/shop/filters/FilterPanel';
 import FilterDrawer from '../../components/shop/filters/FilterDrawer';
 import SortDropdown from '../../components/shop/filters/SortDropdown';
 import ActiveFilterChips from '../../components/shop/filters/ActiveFilterChips';
+import GenderTabs from '../../components/shop/filters/GenderTabs';
 
 export default function Products() {
   const { filters, setFilters, toggleArrayValue, setPage, resetAll, activeCount } = useProductFilters();
@@ -26,6 +27,7 @@ export default function Products() {
           page: filters.page,
           limit: 12,
           category: filters.category,
+          gender: filters.gender,
           search: filters.search,
           minPrice: filters.minPrice,
           maxPrice: filters.maxPrice,
@@ -44,7 +46,8 @@ export default function Products() {
     queryFn: () => categoriesApi.getAll({ storeId: STORE_ID }).then((r) => r.data),
   });
 
-  const activeCategory = categories?.find((c) => c.slug === filters.category);
+  const flatCategories = (categories || []).flatMap((c) => [c, ...(c.children || [])]);
+  const activeCategory = flatCategories.find((c) => c.slug === filters.category);
   const metaTitle = activeCategory ? `${activeCategory.name} — Boutique` : 'Boutique';
   const metaDescription = activeCategory
     ? `Découvrez notre sélection ${activeCategory.name.toLowerCase()} chez SonShop. Livraison rapide partout au Sénégal.`
@@ -107,12 +110,14 @@ export default function Products() {
         </div>
       </div>
 
+      <GenderTabs value={filters.gender} onChange={(gender) => setFilters({ gender })} />
+
       <ActiveFilterChips
         filters={filters}
         setFilters={setFilters}
         toggleArrayValue={toggleArrayValue}
         resetAll={resetAll}
-        categories={categories}
+        categories={flatCategories}
       />
 
       <div className="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-8">

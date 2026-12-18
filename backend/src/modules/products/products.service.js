@@ -27,6 +27,7 @@ async function getProducts(query) {
     ...storeFilter,
     ...(query.featured === 'true' || query.featured === true ? { isFeatured: true } : {}),
     ...(query.category && { category: query.includeChildren === 'false' ? { slug: query.category } : { OR: [{ slug: query.category }, { parent: { slug: query.category } }] } }),
+    ...(['FEMME', 'HOMME'].includes(String(query.gender).toUpperCase()) && { gender: { in: [String(query.gender).toUpperCase(), 'MIXTE'] } }),
     ...(query.search && {
       OR: [
         { name: { contains: query.search } },
@@ -84,6 +85,7 @@ async function getProductFilters(query) {
     status: 'PUBLISHED', // ← Nouveau : seuls les produits publiés sont visibles
     ...storeFilter,
     ...(query.category && { category: query.includeChildren === 'false' ? { slug: query.category } : { OR: [{ slug: query.category }, { parent: { slug: query.category } }] } }),
+    ...(['FEMME', 'HOMME'].includes(String(query.gender).toUpperCase()) && { gender: { in: [String(query.gender).toUpperCase(), 'MIXTE'] } }),
     ...(query.search && {
       OR: [
         { name: { contains: query.search } },
@@ -165,8 +167,18 @@ async function getProductBySlug(slug, query = {}) {
   return product;
 }
 
+// Un produit se range dans une categorie "feuille" (ex: Robes), pas dans une categorie qui contient des sous-categories
+async function assertLeafCategory(categoryId) {
+  if (!categoryId) return;
+  const kids = await prisma.category.count({ where: { parentId: categoryId } });
+  if (kids > 0) {
+    throw Object.assign(new Error('Choisissez une sous-catégorie précise (ex: Robes, Sandales) plutôt qu\'une catégorie qui en contient.'), { status: 400 });
+  }
+}
+
 async function createProduct(data) {
   const { images = [], variants = [], variantDisplayMode, storeId, sellerId, status, ...productData } = data;
+  await assertLeafCategory(productData.categoryId);
 
   // Déterminer le statut initial
   let initialStatus = status || 'DRAFT';
@@ -211,6 +223,7 @@ async function createProduct(data) {
 
 async function updateProduct(id, data) {
   const { images = [], variants = [], variantDisplayMode, storeId, sellerId, status, ...productData } = data;
+  await assertLeafCategory(productData.categoryId);
 
   const existing = await prisma.product.findUnique({
     where: { id },

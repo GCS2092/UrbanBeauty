@@ -138,6 +138,7 @@ model Product {
   createdAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
   variantDisplayMode VariantDisplayMode  @default(SIZE_FIRST)
+  gender             Gender              @default(MIXTE)
   storeId            String?
   supplierId         String?              // ← doit être présent
   sellerId           String?              // ← NOUVEAU
@@ -870,4 +871,10 @@ model CategoryBlockedCountry {
   category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
 
   @@id([categoryId, code])
+}
+
+enum Gender {
+  FEMME
+  HOMME
+  MIXTE
 }

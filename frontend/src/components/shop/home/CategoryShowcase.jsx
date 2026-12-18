@@ -6,26 +6,40 @@ import { getCategoryTheme } from '../../../utils/categoryTheme';
 import CategorySection from '../../home/CategorySection';
 import CategoryUniverses from './CategoryUniverses';
 
-// Onglets : "Tout" (categorie + sous-categories) ou une seule sous-categorie, sans melange
-function Tabs({ category, active, onChange }) {
-  const color = getCategoryTheme(category).color;
-  const items = [{ slug: null, name: 'Tout' }, ...(category.children || [])];
+const GENDERS = [['', 'Tous'], ['femme', 'Femmes'], ['homme', 'Hommes']];
+
+function Pill({ on, color, onClick, children }) {
   return (
-    <div className="flex gap-2 overflow-x-auto pb-3 mb-3 scrollbar-hide">
-      {items.map((it) => {
-        const on = (it.slug || null) === active;
-        return (
-          <button
-            key={it.slug || 'all'}
-            type="button"
-            onClick={() => onChange(it.slug || null)}
-            className="shrink-0 px-4 py-1.5 rounded-full text-sm font-medium border transition-colors"
-            style={on ? { background: color, borderColor: color, color: '#fff' } : { borderColor: color + '55', color }}
-          >
-            {it.name}
-          </button>
-        );
-      })}
+    <button
+      type="button"
+      onClick={onClick}
+      className="shrink-0 px-4 py-1.5 rounded-full text-sm font-medium border transition-colors"
+      style={on ? { background: color, borderColor: color, color: '#fff' } : { borderColor: color + '55', color }}
+    >
+      {children}
+    </button>
+  );
+}
+
+// Rangee 1 : public (Femmes / Hommes). Rangee 2 : sous-categories. Aucun melange.
+function Toolbar({ category, active, onActive, gender, onGender }) {
+  const color = getCategoryTheme(category).color;
+  const kids = category.children || [];
+  return (
+    <div className="mb-3 space-y-2">
+      <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+        {GENDERS.map(([v, label]) => (
+          <Pill key={v || 'all'} on={gender === v} color={color} onClick={() => onGender(v)}>{label}</Pill>
+        ))}
+      </div>
+      {kids.length > 0 && (
+        <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1">
+          <Pill on={active === null} color={color} onClick={() => onActive(null)}>Tout</Pill>
+          {kids.map((k) => (
+            <Pill key={k.slug} on={active === k.slug} color={color} onClick={() => onActive(k.slug)}>{k.name}</Pill>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -34,6 +48,7 @@ function CategoryBlock({ category }) {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
   const [active, setActive] = useState(null);
+  const [gender, setGender] = useState('');
 
   useEffect(() => {
     const el = ref.current;
@@ -49,9 +64,11 @@ function CategoryBlock({ category }) {
 
   const slug = active || category.slug;
   const { data, isLoading } = useQuery({
-    queryKey: ['products', 'category-block', { category: slug, storeId: STORE_ID }],
+    queryKey: ['products', 'category-block', { category: slug, gender, storeId: STORE_ID }],
     queryFn: () =>
-      productsApi.getAll({ page: 1, limit: 8, category: slug, storeId: STORE_ID }).then((r) => r.data),
+      productsApi
+        .getAll({ page: 1, limit: 8, category: slug, gender: gender || undefined, storeId: STORE_ID })
+        .then((r) => r.data),
     enabled: visible,
     staleTime: 60000,
   });
@@ -59,10 +76,9 @@ function CategoryBlock({ category }) {
   const products = data?.data || (Array.isArray(data) ? data : []);
   const loading = !visible || isLoading;
 
-  // Categorie entierement vide : on ne l'affiche pas
-  if (visible && !isLoading && active === null && products.length === 0) return null;
+  // Categorie entierement vide (sans filtre actif) : on ne l'affiche pas
+  if (visible && !isLoading && active === null && !gender && products.length === 0) return null;
 
-  const hasChildren = (category.children || []).length > 0;
   return (
     <div ref={ref} id={`cat-${category.slug}`} className="scroll-mt-24">
       <CategorySection
@@ -70,7 +86,7 @@ function CategoryBlock({ category }) {
         products={products}
         loading={loading}
         totalCount={data?.total || products.length}
-        toolbar={hasChildren ? <Tabs category={category} active={active} onChange={setActive} /> : null}
+        toolbar={<Toolbar category={category} active={active} onActive={setActive} gender={gender} onGender={setGender} />}
       />
     </div>
   );

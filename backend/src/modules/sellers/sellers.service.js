@@ -429,11 +429,18 @@ async function createSellerProduct(userId, productData) {
     lowStockAlert,
     isActive,
     status,
+    gender,
     images,
   } = productData;
 
   if (!name?.trim() || !slug?.trim() || !price || !stock || !categoryId) {
     const error = new Error('Nom, slug, prix, stock et catégorie sont requis.');
+    error.status = 400;
+    throw error;
+  }
+
+  if (await prisma.category.count({ where: { parentId: categoryId } }) > 0) {
+    const error = new Error('Choisissez une sous-catégorie précise (ex: Robes, Sandales).');
     error.status = 400;
     throw error;
   }
@@ -450,6 +457,7 @@ async function createSellerProduct(userId, productData) {
       lowStockAlert: lowStockAlert ? parseInt(lowStockAlert) : 5,
       isActive: isActive !== undefined ? isActive : true,
       status: status || 'DRAFT',
+      gender: ['FEMME', 'HOMME', 'MIXTE'].includes(gender) ? gender : 'MIXTE',
       sellerId: userId,
       ...(Array.isArray(images) && images.length > 0 && {
         images: {
@@ -501,6 +509,7 @@ async function updateSellerProduct(userId, productId, productData) {
     lowStockAlert,
     isActive,
     status,
+    gender,
     images,
   } = productData;
 
@@ -510,7 +519,15 @@ async function updateSellerProduct(userId, productId, productData) {
   if (description !== undefined) updateData.description = description.trim();
   if (price !== undefined) updateData.price = parseInt(price);
   if (stock !== undefined) updateData.stock = parseInt(stock);
-  if (categoryId !== undefined) updateData.categoryId = categoryId;
+  if (categoryId !== undefined) {
+    if (await prisma.category.count({ where: { parentId: categoryId } }) > 0) {
+      const error = new Error('Choisissez une sous-catégorie précise (ex: Robes, Sandales).');
+      error.status = 400;
+      throw error;
+    }
+    updateData.categoryId = categoryId;
+  }
+  if (['FEMME', 'HOMME', 'MIXTE'].includes(gender)) updateData.gender = gender;
   if (purchasePrice !== undefined) updateData.purchasePrice = purchasePrice ? parseInt(purchasePrice) : null;
   if (lowStockAlert !== undefined) updateData.lowStockAlert = parseInt(lowStockAlert);
   if (isActive !== undefined) updateData.isActive = isActive;

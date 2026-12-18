@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE `Product` ADD COLUMN `gender` ENUM('FEMME', 'HOMME', 'MIXTE') NOT NULL DEFAULT 'MIXTE';
