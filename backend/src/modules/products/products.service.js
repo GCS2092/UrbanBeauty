@@ -26,7 +26,7 @@ async function getProducts(query) {
     status: 'PUBLISHED', // ← Nouveau : seuls les produits publiés sont visibles
     ...storeFilter,
     ...(query.featured === 'true' || query.featured === true ? { isFeatured: true } : {}),
-    ...(query.category && { category: { slug: query.category } }),
+    ...(query.category && { category: query.includeChildren === 'false' ? { slug: query.category } : { OR: [{ slug: query.category }, { parent: { slug: query.category } }] } }),
     ...(query.search && {
       OR: [
         { name: { contains: query.search } },
@@ -83,7 +83,7 @@ async function getProductFilters(query) {
     isActive: true,
     status: 'PUBLISHED', // ← Nouveau : seuls les produits publiés sont visibles
     ...storeFilter,
-    ...(query.category && { category: { slug: query.category } }),
+    ...(query.category && { category: query.includeChildren === 'false' ? { slug: query.category } : { OR: [{ slug: query.category }, { parent: { slug: query.category } }] } }),
     ...(query.search && {
       OR: [
         { name: { contains: query.search } },

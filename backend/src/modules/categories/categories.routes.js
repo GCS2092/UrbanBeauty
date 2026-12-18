@@ -37,6 +37,15 @@ const categoryFieldRules = [
  *       200:
  *         description: Liste des catégories
  */
+// Vue admin : arbre complet, y compris inactives (declaree avant '/:id')
+router.get('/admin/tree', authenticate, requireAdmin, async (req, res, next) => {
+  try {
+    res.json(await require('./categories.service').getAdminTree());
+  } catch (error) {
+    next(error);
+  }
+});
+
 router.get('/', apiLimiter, categoriesController.getCategories);
 
 /**

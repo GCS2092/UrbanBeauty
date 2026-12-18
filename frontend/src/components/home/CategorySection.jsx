@@ -1,22 +1,33 @@
 import ProductCard from '../shared/ProductCard';
 import CategoryBanner from './CategoryBanner';
+import { getCategoryTheme } from '../../utils/categoryTheme';
 
-export default function CategorySection({ category, products, loading, totalCount }) {
-  if (!category || (!products || products.length === 0) && !loading) {
+// toolbar : contenu optionnel (onglets de sous-categories) affiche entre la banniere et les produits
+export default function CategorySection({ category, products, loading, totalCount, toolbar }) {
+  const empty = !products || products.length === 0;
+  if (!category || (empty && !loading && !toolbar)) {
     return null;
   }
 
   return (
-    <section className="mb-12 animate-fade-in-up">
+    <section
+      className="mb-12 animate-fade-in-up rounded-3xl p-3 sm:p-5"
+      style={{
+        background: getCategoryTheme(category).color + '12',
+        border: '1px solid ' + getCategoryTheme(category).color + '28',
+      }}
+    >
       <CategoryBanner category={category} totalCount={totalCount} />
+      {toolbar}
 
-      {/* Grille de produits - carrousel sur mobile, grille sur desktop */}
       {loading ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-4">
           {[...Array(8)].map((_, i) => (
             <div key={i} className="bg-stone-100 rounded-2xl aspect-square animate-pulse" />
           ))}
         </div>
+      ) : empty ? (
+        <p className="text-center text-sm text-stone-400 py-10">Aucun produit pour le moment.</p>
       ) : (
         <>
           {/* Mobile: carrousel horizontal */}

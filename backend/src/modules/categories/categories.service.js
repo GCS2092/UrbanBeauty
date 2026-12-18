@@ -103,10 +103,32 @@ async function updateCategory(id, input) {
 }
 
 async function deleteCategory(id) {
+  const [products, kids] = await Promise.all([
+    prisma.product.count({ where: { categoryId: id } }),
+    prisma.category.count({ where: { parentId: id } }),
+  ]);
+  if (kids > 0) throw badRequest('Cette catégorie contient des sous-catégories : déplacez-les ou supprimez-les d\'abord');
+  if (products > 0) throw badRequest('Cette catégorie contient ' + products + ' produit(s) : déplacez-les ou désactivez la catégorie');
   return prisma.category.delete({ where: { id } });
 }
 
+// Vue admin : toutes les categories (actives ou non), sous-categories et nombre de produits
+async function getAdminTree() {
+  return prisma.category.findMany({
+    where: { parentId: null },
+    orderBy: [{ displayOrder: 'asc' }, { name: 'asc' }],
+    include: {
+      _count: { select: { products: true } },
+      children: {
+        orderBy: [{ displayOrder: 'asc' }, { name: 'asc' }],
+        include: { _count: { select: { products: true } } },
+      },
+    },
+  });
+}
+
 module.exports = {
+  getAdminTree,
   getCategories,
   getCategoryById,
   getCategoryBySlug,

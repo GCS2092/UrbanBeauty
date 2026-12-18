@@ -1,4 +1,4 @@
-﻿import { Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, Sparkles, Truck, ShieldCheck } from 'lucide-react';
 import { productsApi } from '../../api/products.api';
@@ -8,6 +8,7 @@ import Button from '../../components/ui/Button';
 import CategoryMarquee from '../../components/shop/home/CategoryMarquee';
 import ProductCarousel from '../../components/shop/home/ProductCarousel';
 import TrendingStrip from '../../components/shop/home/TrendingStrip';
+import CategoryShowcase from '../../components/shop/home/CategoryShowcase';
 import heroImg from '../../assets/hero.png';
 import { OrganizationSchema } from '../../components/seo/OrganizationSchema';
 
@@ -140,6 +141,8 @@ export default function Home() {
           <ProductCarousel products={products} />
         )}
       </section>
+
+      <CategoryShowcase categories={categories || []} />
     </div>
   );
 }

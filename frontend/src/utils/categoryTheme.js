@@ -14,7 +14,7 @@ const PRESETS = [
   { keys: ['montre', 'horlog'], color: '#0f766e', pattern: 'rings', emoji: '⌚' },
   { keys: ['sac', 'maroquin'], color: '#b45309', pattern: 'stripes', emoji: '👜' },
   { keys: ['accessoire', 'bijou'], color: '#d97706', pattern: 'dots', emoji: '💍' },
-  { keys: ['chaussure', 'sneaker'], color: '#2563eb', pattern: 'waves', emoji: '👟' },
+  { keys: ['chaussure', 'sneaker', 'sandale', 'basket', 'soulier'], color: '#2563eb', pattern: 'waves', emoji: '👟' },
 ];
 
 const PATTERNS = ['dots', 'stripes', 'diamonds', 'circles', 'waves', 'rings'];
