@@ -1043,77 +1043,68 @@ export default function AdminProducts() {
             <p className="font-medium">Aucun produit trouvé</p>
           </div>
         ) : (
-          <div className="p-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filtered.map((p) => {
-                const mainImage =
-                  p.images?.find((i) => i.isMain)?.url || p.images?.[0]?.url;
-                const cat = categories.find((c) => c.id === p.categoryId);
-                const store = stores.find((s) => s.id === p.storeId);
-                const supplier = suppliers.find((s) => s.id === p.supplierId);
-                const available = (p.stock ?? 0) - (p.reservedStock ?? 0);
-                return (
-                  <div
-                    key={p.id}
-                    className="border border-gray-200 rounded-xl overflow-hidden hover:shadow-md hover:border-gray-300 transition-all"
-                  >
-                    {/* Image header */}
-                    <div className="relative h-40 bg-gray-100">
-                      {mainImage ? (
-                        <img
-                          src={mainImage}
-                          alt={p.name}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-gray-400 text-sm">
-                          N/A
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-gray-100 bg-gray-50 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                  <th className="px-6 py-3">Produit</th>
+                  <th className="px-6 py-3">Catégorie</th>
+                  <th className="px-6 py-3">Boutique</th>
+                  <th className="px-6 py-3">Fournisseur</th>
+                  <th className="px-6 py-3">Prix vente</th>
+                  <th className="px-6 py-3">Prix achat</th>
+                  <th className="px-6 py-3">Stock réel</th>
+                  <th className="px-6 py-3">Réservé</th>
+                  <th className="px-6 py-3">Disponible</th>
+                  <th className="px-6 py-3">Variantes</th>
+                  <th className="px-6 py-3">Affichage</th>
+                  <th className="px-6 py-3">Statut</th>
+                  <th className="px-6 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {filtered.map((p) => {
+                  const mainImage =
+                    p.images?.find((i) => i.isMain)?.url || p.images?.[0]?.url;
+                  const cat = categories.find((c) => c.id === p.categoryId);
+                  const store = stores.find((s) => s.id === p.storeId); // ← NOUVEAU
+                  const supplier = suppliers.find((s) => s.id === p.supplierId); // ← NOUVEAU
+                  return (
+                    <tr
+                      key={p.id}
+                      className="hover:bg-gray-50 transition-colors"
+                    >
+                      <td className="px-6 py-4">
+                        <div className="flex items-center gap-3">
+                          {mainImage ? (
+                            <img
+                              src={mainImage}
+                              alt={p.name}
+                              className="h-10 w-10 rounded-lg object-cover border border-gray-200 flex-shrink-0"
+                            />
+                          ) : (
+                            <div className="h-10 w-10 rounded-lg bg-gray-100 flex items-center justify-center text-gray-400 text-xs flex-shrink-0">
+                              N/A
+                            </div>
+                          )}
+                          <div>
+                            <div className="font-medium text-gray-900">
+                              {p.name}
+                            </div>
+                            <div className="text-xs text-gray-400 font-mono">
+                              {p.slug}
+                            </div>
+                          </div>
                         </div>
-                      )}
-                      {/* Status badges */}
-                      <div className="absolute top-2 right-2 flex flex-col gap-1">
-                        <span
-                          className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                            p.status === 'PUBLISHED' ? 'bg-emerald-500 text-white' :
-                            p.status === 'DRAFT' ? 'bg-gray-500 text-white' :
-                            p.status === 'OUT_OF_STOCK' ? 'bg-red-500 text-white' :
-                            'bg-gray-400 text-white'
-                          }`}
-                        >
-                          {p.status === 'PUBLISHED' ? 'Publié' :
-                           p.status === 'DRAFT' ? 'Brouillon' :
-                           p.status === 'OUT_OF_STOCK' ? 'Rupture' :
-                           p.status || 'Inconnu'}
-                        </span>
-                        {p.isFeatured && (
-                          <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500 text-white">
-                            Vedette
-                          </span>
-                        )}
-                        {!p.isActive && (
-                          <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-gray-400 text-white">
-                            Inactif
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Content */}
-                    <div className="p-4 space-y-3">
-                      <div>
-                        <h3 className="font-semibold text-gray-900 text-sm line-clamp-2">{p.name}</h3>
-                        <p className="text-xs text-gray-400 font-mono">{p.slug}</p>
-                      </div>
-
-                      <div className="flex flex-wrap gap-2">
-                        {cat && (
-                          <span className="text-xs bg-stone-100 text-stone-600 px-2 py-0.5 rounded">
-                            {cat.name}
-                          </span>
-                        )}
-                        {store && (
+                      </td>
+                      <td className="px-6 py-4 text-gray-600">
+                        {cat?.name || "—"}
+                      </td>
+                      {/* ← NOUVEAU : colonne boutique */}
+                      <td className="px-6 py-4">
+                        {store ? (
                           <span
-                            className={`text-xs px-2 py-0.5 rounded ${
+                            className={`text-xs px-2 py-0.5 rounded-full font-medium ${
                               store.code === "SONTECH"
                                 ? "bg-blue-50 text-blue-700"
                                 : "bg-rose-50 text-rose-700"
@@ -1121,65 +1112,133 @@ export default function AdminProducts() {
                           >
                             {store.name}
                           </span>
-                        )}
-                      </div>
-
-                      <div className="flex items-center justify-between text-sm">
-                        <div>
-                          <div className="font-bold text-gray-900">{formatPrice(p.price)}</div>
-                          {p.purchasePrice && (
-                            <div className="text-xs text-gray-400">
-                              Achat: {formatPrice(p.purchasePrice)}
-                            </div>
-                          )}
-                        </div>
-                        <div className="text-right">
-                          <div className={`font-semibold ${available <= 5 ? "text-red-600" : "text-emerald-700"}`}>
-                            {available} dispo
-                          </div>
-                          <div className="text-xs text-gray-400">
-                            Stock: {p.stock ?? 0}
-                          </div>
-                        </div>
-                      </div>
-
-                      {p.variants?.length > 0 && (
-                        <div className="flex items-center gap-2 text-xs">
-                          <span className="bg-purple-50 text-purple-700 px-2 py-0.5 rounded-full">
-                            {p.variants.length} var.
+                        ) : (
+                          <span className="text-xs text-gray-300 italic">
+                            Toutes
                           </span>
+                        )}
+                      </td>
+                      {/* ← NOUVEAU : colonne fournisseur */}
+                      <td className="px-6 py-4 text-gray-600">
+                        {supplier?.name || (
+                          <span className="text-gray-300 italic">—</span>
+                        )}
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="font-semibold text-gray-900">
+                          {formatPrice(p.price)}
+                        </div>
+                        {p.comparePrice && (
+                          <div className="text-xs text-gray-400 line-through">
+                            {formatPrice(p.comparePrice)}
+                          </div>
+                        )}
+                      </td>
+                      <td className="px-6 py-4">
+                        {p.purchasePrice ? (
+                          <span className="text-gray-700">
+                            {formatPrice(p.purchasePrice)}
+                          </span>
+                        ) : (
+                          <span className="text-gray-300 text-xs italic">
+                            Non défini
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-6 py-4 font-medium text-gray-900">
+                        {p.stock ?? 0}
+                      </td>
+                      <td className="px-6 py-4 text-amber-700">
+                        {p.reservedStock ?? 0}
+                      </td>
+                      <td className="px-6 py-4">
+                        {(() => {
+                          const available =
+                            (p.stock ?? 0) - (p.reservedStock ?? 0);
+                          return (
+                            <span
+                              className={`font-semibold ${available <= 5 ? "text-red-600" : "text-emerald-700"}`}
+                            >
+                              {available}
+                            </span>
+                          );
+                        })()}
+                      </td>
+                      <td className="px-6 py-4">
+                        {p.variants?.length > 0 ? (
+                          <span className="text-xs bg-purple-50 text-purple-700 px-2 py-0.5 rounded-full font-medium">
+                            {p.variants.length} variante
+                            {p.variants.length > 1 ? "s" : ""}
+                          </span>
+                        ) : (
+                          <span className="text-xs text-gray-300">—</span>
+                        )}
+                      </td>
+                      <td className="px-6 py-4">
+                        {p.variants?.length > 0 ? (
                           <span
-                            className={`px-2 py-0.5 rounded-full ${
+                            className={`text-xs px-2 py-0.5 rounded-full font-medium ${
                               p.variantDisplayMode === "COLOR_FIRST"
                                 ? "bg-rose-50 text-rose-600"
                                 : "bg-blue-50 text-blue-600"
                             }`}
                           >
-                            {p.variantDisplayMode === "COLOR_FIRST" ? "Couleur" : "Taille"}
+                            {p.variantDisplayMode === "COLOR_FIRST"
+                              ? "🎨 Couleur"
+                              : "📐 Taille"}
                           </span>
+                        ) : (
+                          <span className="text-xs text-gray-300">—</span>
+                        )}
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="flex flex-col gap-1">
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-xs font-medium w-fit ${
+                              p.status === 'PUBLISHED' ? 'bg-emerald-100 text-emerald-700' :
+                              p.status === 'DRAFT' ? 'bg-gray-100 text-gray-700' :
+                              p.status === 'OUT_OF_STOCK' ? 'bg-red-100 text-red-700' :
+                              'bg-gray-100 text-gray-500'
+                            }`}
+                          >
+                            {p.status === 'PUBLISHED' ? 'Publié' :
+                             p.status === 'DRAFT' ? 'Brouillon' :
+                             p.status === 'OUT_OF_STOCK' ? 'Rupture' :
+                             p.status || 'Inconnu'}
+                          </span>
+                          {p.isFeatured && (
+                            <span className="px-2 py-0.5 rounded-full text-xs font-medium w-fit bg-amber-100 text-amber-700">
+                              Vedette
+                            </span>
+                          )}
+                          {!p.isActive && (
+                            <span className="px-2 py-0.5 rounded-full text-xs font-medium w-fit bg-gray-100 text-gray-500">
+                              Inactif
+                            </span>
+                          )}
                         </div>
-                      )}
-
-                      {/* Actions */}
-                      <div className="flex gap-2 pt-2 border-t border-gray-100">
-                        <button
-                          onClick={() => openEdit(p)}
-                          className="flex-1 text-xs px-3 py-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-100 transition-colors font-medium"
-                        >
-                          Modifier
-                        </button>
-                        <button
-                          onClick={() => openDelete(p)}
-                          className="flex-1 text-xs px-3 py-2 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 transition-colors font-medium"
-                        >
-                          Supprimer
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+                      </td>
+                      <td className="px-6 py-4 text-right">
+                        <div className="flex items-center justify-end gap-2">
+                          <button
+                            onClick={() => openEdit(p)}
+                            className="text-xs px-3 py-1.5 rounded-md border border-gray-200 text-gray-600 hover:bg-gray-100 transition-colors font-medium"
+                          >
+                            Modifier
+                          </button>
+                          <button
+                            onClick={() => openDelete(p)}
+                            className="text-xs px-3 py-1.5 rounded-md border border-red-200 text-red-600 hover:bg-red-50 transition-colors font-medium"
+                          >
+                            Supprimer
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         )}
       </div>
