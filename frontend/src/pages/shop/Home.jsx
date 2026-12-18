@@ -38,12 +38,23 @@ export default function Home() {
 
       {/* Hero */}
       <section className="relative bg-gradient-to-br from-rose-50 via-stone-50 to-amber-50 overflow-hidden">
-        {/* Formes décoratives flottantes */}
-        <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-          <div className="absolute top-20 right-20 w-72 h-72 bg-rose-200/40 rounded-full blur-3xl animate-float-slow" />
-          <div className="absolute bottom-20 left-10 w-56 h-56 bg-amber-200/30 rounded-full blur-2xl animate-float-medium" />
-          <div className="absolute top-1/2 right-1/4 w-40 h-40 bg-rose-100/50 rounded-full blur-xl animate-float-fast" />
-          <div className="absolute bottom-0 right-1/3 w-48 h-48 bg-amber-100/40 rounded-full blur-2xl animate-float-slow-delayed" />
+        {/* Bannière codes promos défilants */}
+        <div className="bg-gradient-to-r from-rose-500 to-amber-500 text-white py-2.5 overflow-hidden">
+          <div className="vitrine-track flex gap-8 items-center whitespace-nowrap">
+            {['BIENVENUE10', 'LIVRAISONGRAT', 'NOUVEAUTE20', 'SONSHOP15', 'ETE2025', 'VIP25'].map((code, i) => (
+              <div key={i} className="flex items-center gap-2 text-sm font-medium">
+                <span className="bg-white/20 px-2 py-0.5 rounded text-xs font-bold tracking-wider">{code}</span>
+                <span>- Économisez sur votre commande</span>
+              </div>
+            ))}
+            {/* Duplication pour effet de boucle infinie */}
+            {['BIENVENUE10', 'LIVRAISONGRAT', 'NOUVEAUTE20', 'SONSHOP15', 'ETE2025', 'VIP25'].map((code, i) => (
+              <div key={`dup-${i}`} className="flex items-center gap-2 text-sm font-medium">
+                <span className="bg-white/20 px-2 py-0.5 rounded text-xs font-bold tracking-wider">{code}</span>
+                <span>- Économisez sur votre commande</span>
+              </div>
+            ))}
+          </div>
         </div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-28 relative">
