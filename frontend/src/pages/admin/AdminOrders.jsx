@@ -357,7 +357,7 @@ export default function AdminOrders() {
         </div>
       )}
 
-      {/* Grille de cartes */}
+      {/* Tableau */}
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
         {isLoading ? (
           <div className="flex items-center justify-center py-20 text-gray-400">Chargement…</div>
@@ -368,81 +368,97 @@ export default function AdminOrders() {
             </p>
           </div>
         ) : (
-          <div className="p-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {orders.map((order) => {
-                const s = STATUS_LABELS[order.status] ?? {
-                  label: order.status,
-                  color: 'bg-gray-100 text-gray-600',
-                };
-                const isPaid = order.paymentStatus === 'PAID';
-                const waConfirmLink = buildOrderConfirmationWhatsAppLink(order);
-                const urgency = getUrgency(order.reservationExpiresAt);
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-gray-100 bg-gray-50 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                  {isTodoView && <th className="px-6 py-3">Urgence</th>}
+                  <th className="px-6 py-3">Boutique</th>
+                  <th className="px-6 py-3">N° Commande</th>
+                  <th className="px-6 py-3">Client</th>
+                  <th className="px-6 py-3">Date</th>
+                  <th className="px-6 py-3">Total</th>
+                  <th className="px-6 py-3">Paiement</th>
+                  <th className="px-6 py-3">Statut</th>
+                  <th className="px-6 py-3">Facture</th>
+                  <th className="px-6 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {orders.map((order) => {
+                  const s = STATUS_LABELS[order.status] ?? {
+                    label: order.status,
+                    color: 'bg-gray-100 text-gray-600',
+                  };
+                  const isPaid = order.paymentStatus === 'PAID';
+                  const waConfirmLink = buildOrderConfirmationWhatsAppLink(order);
+                  const urgency = getUrgency(order.reservationExpiresAt);
 
-                return (
-                  <div key={order.id} className="border border-gray-200 rounded-xl overflow-hidden hover:shadow-md hover:border-gray-300 transition-all">
-                    {/* Header with status */}
-                    <div className="px-4 py-3 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${s.color}`}>
-                        {s.label}
-                      </span>
-                      {isTodoView && urgency && (
-                        <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${urgency.color}`}>
-                          <Clock size={11} />
-                          {urgency.label}
-                        </span>
+                  return (
+                    <tr key={order.id} className="hover:bg-gray-50 transition-colors">
+                      {isTodoView && (
+                        <td className="px-6 py-4">
+                          {urgency ? (
+                            <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${urgency.color}`}>
+                              <Clock size={11} />
+                              {urgency.label}
+                            </span>
+                          ) : (
+                            <span className="text-xs text-gray-400">—</span>
+                          )}
+                        </td>
                       )}
-                    </div>
-
-                    {/* Content */}
-                    <div className="p-4 space-y-3">
-                      <div className="flex items-center justify-between">
+                      <td className="px-6 py-4 text-xs text-gray-600">
+                        {order.store?.code || '—'}
+                      </td>
+                      <td className="px-6 py-4">
                         <span className="font-mono text-xs font-semibold text-gray-800">
                           {order.orderNumber}
                         </span>
-                        <span className="text-xs text-gray-500">
-                          {order.store?.code || '—'}
-                        </span>
-                      </div>
+                      </td>
 
-                      <div>
-                        <div className="font-medium text-gray-900 text-sm">
+                      <td className="px-6 py-4">
+                        <div className="font-medium text-gray-900">
                           {order.user
                             ? `${order.user.firstName} ${order.user.lastName}`
                             : order.guestName || '—'}
                         </div>
-                        <div className="text-xs text-gray-400 mt-0.5">
-                          {order.user?.email || order.guestEmail || ''}
+                        <div className="text-xs text-gray-400 flex items-center gap-1.5 flex-wrap mt-0.5">
+                          <span>{order.user?.email || order.guestEmail || ''}</span>
+                          {waConfirmLink && (
+                            <>
+                              <span className="text-gray-300">·</span>
+                              <a
+                                href={waConfirmLink}
+                                target="_blank"
+                                rel="noreferrer"
+                                title="Envoyer confirmation WhatsApp"
+                                className="inline-flex items-center gap-1 text-green-600 hover:text-green-700 font-medium"
+                              >
+                                {WA_ICON}
+                                WA
+                              </a>
+                            </>
+                          )}
                         </div>
-                        {waConfirmLink && (
-                          <a
-                            href={waConfirmLink}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1 text-green-600 hover:text-green-700 text-xs font-medium mt-1"
-                          >
-                            {WA_ICON}
-                            WhatsApp
-                          </a>
-                        )}
-                      </div>
+                      </td>
 
-                      <div className="flex items-center justify-between text-sm">
-                        <div>
-                          <div className="text-xs text-gray-500">Date</div>
-                          <div className="font-medium text-gray-900">{formatDate(order.createdAt)}</div>
-                        </div>
-                        <div className="text-right">
-                          <div className="text-xs text-gray-500">Total</div>
-                          <div className="font-bold text-gray-900">{formatPrice(order.total || 0)}</div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between">
-                        <span className={`text-xs ${PAYMENT_COLORS[order.paymentStatus] || 'text-gray-600'}`}>
+                      <td className="px-6 py-4 text-gray-600">{formatDate(order.createdAt)}</td>
+                      <td className="px-6 py-4 font-semibold text-gray-900">
+                        {formatPrice(order.total || 0)}
+                      </td>
+                      <td className="px-6 py-4 text-xs">
+                        <span className={PAYMENT_COLORS[order.paymentStatus] || 'text-gray-600'}>
                           {PAYMENT_LABELS[order.paymentStatus] || order.paymentStatus}
                         </span>
-                        {order.invoice && (
+                      </td>
+                      <td className="px-6 py-4">
+                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${s.color}`}>
+                          {s.label}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4">
+                        {order.invoice ? (
                           <div className="flex items-center gap-2">
                             <span className="text-xs font-mono text-gray-600">
                               {order.invoice.invoiceNumber}
@@ -457,22 +473,22 @@ export default function AdminOrders() {
                               <Download size={14} />
                             </button>
                           </div>
+                        ) : (
+                          <span className="text-xs text-gray-400">—</span>
                         )}
-                      </div>
-
-                      {/* Actions */}
-                      <div className="flex flex-wrap gap-2 pt-3 border-t border-gray-100">
+                      </td>
+                      <td className="px-6 py-4 text-right space-x-2">
                         {order.status === 'DRAFT' && (
                           <>
                             <button
                               onClick={() => handleConfirmDraft(order)}
-                              className="text-xs px-3 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 font-medium"
+                              className="text-xs px-3 py-1.5 rounded-md bg-green-600 text-white hover:bg-green-700 font-medium"
                             >
                               Valider WhatsApp
                             </button>
                             <button
                               onClick={() => handleRejectDraft(order)}
-                              className="text-xs px-3 py-2 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 font-medium"
+                              className="text-xs px-3 py-1.5 rounded-md border border-red-200 text-red-600 hover:bg-red-50 font-medium"
                             >
                               Rejeter
                             </button>
@@ -481,7 +497,7 @@ export default function AdminOrders() {
                         {!isPaid && (
                           <button
                             onClick={() => openPaymentModal(order)}
-                            className="text-xs px-3 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 font-medium inline-flex items-center gap-1"
+                            className="text-xs px-3 py-1.5 rounded-md bg-emerald-600 text-white hover:bg-emerald-700 font-medium inline-flex items-center gap-1"
                           >
                             <CreditCard size={12} />
                             Paiement
@@ -489,16 +505,16 @@ export default function AdminOrders() {
                         )}
                         <button
                           onClick={() => openStatusModal(order)}
-                          className="text-xs px-3 py-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-100 font-medium"
+                          className="text-xs px-3 py-1.5 rounded-md border border-gray-200 text-gray-600 hover:bg-gray-100 font-medium"
                         >
                           Changer statut
                         </button>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         )}
       </div>
