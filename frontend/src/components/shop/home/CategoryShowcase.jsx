@@ -13,7 +13,7 @@ function Pill({ on, color, onClick, children }) {
     <button
       type="button"
       onClick={onClick}
-      className="shrink-0 px-4 py-2 rounded-full text-sm font-medium border transition-all duration-300 hover:shadow-md"
+      className="shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition-all duration-300 hover:shadow-md"
       style={on ? { background: color, borderColor: color, color: '#fff', transform: 'scale(1.05)' } : { borderColor: color + '55', color, backgroundColor: color + '08' }}
     >
       {children}
@@ -21,10 +21,11 @@ function Pill({ on, color, onClick, children }) {
   );
 }
 
-// Rangee 1 : public (Femmes / Hommes). Rangee 2 : sous-categories. Aucun melange.
+// Rangee 1 : public (Femmes / Hommes). Rangee 2 : sous-categories (apparait seulement si un genre est selectionne)
 function Toolbar({ category, active, onActive, gender, onGender }) {
   const color = getCategoryTheme(category).color;
   const kids = category.children || [];
+  const showSubcategories = gender && gender !== ''; // Afficher sous-catégories seulement si un genre est sélectionné
   return (
     <div className="mb-3 space-y-2">
       <div className="flex gap-2 overflow-x-auto scrollbar-hide">
@@ -32,8 +33,8 @@ function Toolbar({ category, active, onActive, gender, onGender }) {
           <Pill key={v || 'all'} on={gender === v} color={color} onClick={() => onGender(v)}>{label}</Pill>
         ))}
       </div>
-      {kids.length > 0 && (
-        <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1">
+      {showSubcategories && kids.length > 0 && (
+        <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1 animate-fade-in">
           <Pill on={active === null} color={color} onClick={() => onActive(null)}>Tout</Pill>
           {kids.map((k) => (
             <Pill key={k.slug} on={active === k.slug} color={color} onClick={() => onActive(k.slug)}>{k.name}</Pill>
