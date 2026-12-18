@@ -38,75 +38,102 @@ export default function Home() {
 
       {/* Hero */}
       <section className="relative bg-gradient-to-br from-rose-50 via-stone-50 to-amber-50 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+        {/* Formes décoratives flottantes */}
+        <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+          <div className="absolute top-20 right-20 w-72 h-72 bg-rose-200/40 rounded-full blur-3xl animate-float-slow" />
+          <div className="absolute bottom-20 left-10 w-56 h-56 bg-amber-200/30 rounded-full blur-2xl animate-float-medium" />
+          <div className="absolute top-1/2 right-1/4 w-40 h-40 bg-rose-100/50 rounded-full blur-xl animate-float-fast" />
+          <div className="absolute bottom-0 right-1/3 w-48 h-48 bg-amber-100/40 rounded-full blur-2xl animate-float-slow-delayed" />
+        </div>
 
-            <div>
-              <span className="inline-flex items-center gap-1.5 bg-rose-100 text-rose-600 text-xs font-semibold px-3 py-1 rounded-full mb-4">
-                <Sparkles size={12} /> SonShop - Nouvelle collection disponible
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-28 relative">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-16 items-center">
+
+            <div className="space-y-6">
+              <span className="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm text-rose-600 text-xs font-semibold px-4 py-2 rounded-full shadow-sm border border-rose-100 hover:bg-white hover:shadow-md transition-all">
+                <Sparkles size={14} className="animate-pulse" /> SonShop - Nouvelle collection disponible
               </span>
-              <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl font-bold text-stone-900 leading-tight mb-4">
+              <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-stone-900 leading-[1.1] tracking-tight">
                 Le style <br />
-                <span className="text-rose-400">qui vous ressemble</span>
+                <span className="text-rose-500">qui vous ressemble</span>
               </h1>
-              <p className="text-stone-500 text-lg mb-8 leading-relaxed">
-                Decouvrez notre selection de vetements et accessoires authentiques,
-                livres partout au Senegal et exportes a l'international.
+              <p className="text-stone-600 text-base sm:text-lg max-w-xl leading-relaxed">
+                Découvrez notre sélection de vêtements et accessoires authentiques,
+                livrés partout au Sénégal et exportés à l'international.
               </p>
-              <div className="flex gap-3 flex-wrap mb-8">
+              <div className="flex flex-wrap gap-3 sm:gap-4 pt-2">
                 <Link to="/products">
-                  <Button size="lg">
-                    Decouvrir la boutique <ArrowRight size={18} />
+                  <Button size="lg" className="shadow-lg shadow-rose-200/50 hover:shadow-xl hover:shadow-rose-300/50 hover:-translate-y-0.5 transition-all">
+                    Découvrir la boutique <ArrowRight size={18} />
                   </Button>
                 </Link>
                 <Link to="/products?featured=true">
-                  <Button size="lg" variant="outline">
+                  <Button size="lg" variant="outline" className="hover:bg-white hover:shadow-md transition-all">
                     Meilleures ventes
                   </Button>
                 </Link>
               </div>
 
               {/* Vitrine produits tendance qui defile - visible des l'ouverture */}
-              <TrendingStrip products={products.slice(0, 8)} />
+              <div className="pt-4">
+                <TrendingStrip products={products.slice(0, 8)} />
+              </div>
             </div>
 
             <div className="hidden md:block relative">
-              <div className="aspect-square rounded-3xl overflow-hidden shadow-2xl shadow-rose-200/50">
-                <img
-                  src={heroImg}
-                  alt="SonShop collection"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <div className="absolute -bottom-4 -left-4 bg-white rounded-2xl shadow-lg px-4 py-3 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-rose-100 flex items-center justify-center text-rose-500">
-                  <ShieldCheck size={20} />
+              <div className="relative">
+                {/* Image principale avec cadre décoratif */}
+                <div className="absolute -inset-4 bg-gradient-to-br from-rose-200/50 to-amber-200/50 rounded-[2rem] blur-xl opacity-60" />
+                <div className="relative aspect-square rounded-[2rem] overflow-hidden shadow-2xl shadow-rose-300/30 ring-1 ring-white/50">
+                  <img
+                    src={heroImg}
+                    alt="SonShop collection"
+                    className="w-full h-full object-cover hover:scale-105 transition-transform duration-700 ease-out"
+                  />
                 </div>
-                <div>
-                  <p className="text-xs font-bold text-stone-800">100% Authentique</p>
-                  <p className="text-[11px] text-stone-400">Produits verifies</p>
+
+                {/* Badge flottant amélioré */}
+                <div className="absolute -bottom-6 -left-6 bg-white/95 backdrop-blur-sm rounded-2xl shadow-xl px-5 py-4 flex items-center gap-4 hover:scale-105 transition-transform cursor-default">
+                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-rose-100 to-rose-200 flex items-center justify-center text-rose-500 shadow-inner">
+                    <ShieldCheck size={24} />
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-stone-800">100% Authentique</p>
+                    <p className="text-xs text-stone-500">Produits vérifiés</p>
+                  </div>
+                </div>
+
+                {/* Badge secondaire */}
+                <div className="absolute -top-4 -right-4 bg-white/95 backdrop-blur-sm rounded-2xl shadow-xl px-4 py-3 flex items-center gap-3 hover:scale-105 transition-transform cursor-default">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-100 to-amber-200 flex items-center justify-center text-amber-500 shadow-inner">
+                    <Sparkles size={20} />
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-stone-800">Nouveautés</p>
+                    <p className="text-[10px] text-stone-500">Chaque semaine</p>
+                  </div>
                 </div>
               </div>
             </div>
 
           </div>
         </div>
-
-        <div className="absolute top-10 right-10 w-64 h-64 bg-rose-200/30 rounded-full blur-3xl pointer-events-none blob-breathe-a" />
-        <div className="absolute bottom-0 right-1/3 w-48 h-48 bg-amber-200/30 rounded-full blur-2xl pointer-events-none blob-breathe-b" />
       </section>
 
-      <section className="border-y border-stone-100 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6 sm:divide-x sm:divide-stone-100">
+      <section className="border-y border-stone-100 bg-white/80 backdrop-blur-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-8">
             {perks.map(({ icon: Icon, label, desc }, i) => (
-              <div key={label} className={`flex items-center gap-3 ${i > 0 ? 'sm:pl-6' : ''} flex-1 min-w-0`}>
-                <div className="w-10 h-10 rounded-xl bg-rose-50 flex items-center justify-center text-rose-400 shrink-0">
-                  <Icon size={18} />
+              <div
+                key={label}
+                className="group flex items-center gap-4 flex-1 min-w-0 p-3 rounded-xl hover:bg-stone-50 transition-all duration-300 cursor-default"
+              >
+                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-rose-50 to-rose-100 flex items-center justify-center text-rose-500 shrink-0 group-hover:scale-110 group-hover:shadow-lg group-hover:shadow-rose-200/50 transition-all duration-300">
+                  <Icon size={20} />
                 </div>
                 <div className="min-w-0">
-                  <p className="font-semibold text-stone-800 text-sm truncate">{label}</p>
-                  <p className="text-xs text-stone-400 truncate">{desc}</p>
+                  <p className="font-semibold text-stone-800 text-sm truncate group-hover:text-rose-600 transition-colors">{label}</p>
+                  <p className="text-xs text-stone-400 truncate group-hover:text-stone-500 transition-colors">{desc}</p>
                 </div>
               </div>
             ))}
@@ -116,23 +143,30 @@ export default function Home() {
 
       <CategoryMarquee categories={categories || []} />
 
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold text-stone-800">Produits vedettes</h2>
-          <Link to="/products" className="text-sm text-rose-500 hover:text-rose-600 font-medium flex items-center gap-1">
-            Voir tout <ArrowRight size={14} />
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h2 className="text-2xl font-bold text-stone-800">Produits vedettes</h2>
+            <p className="text-sm text-stone-500 mt-1">Nos meilleures sélections pour vous</p>
+          </div>
+          <Link
+            to="/products"
+            className="group flex items-center gap-2 text-sm font-medium text-rose-500 hover:text-rose-600 transition-colors"
+          >
+            Voir tout
+            <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
 
         {loadingProducts ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
             {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="bg-white rounded-2xl overflow-hidden border border-stone-100">
+              <div key={i} className="bg-white rounded-2xl overflow-hidden border border-stone-100 shadow-sm">
                 <div className="aspect-square bg-stone-100 animate-pulse" />
-                <div className="p-3 space-y-2">
-                  <div className="h-3 bg-stone-100 rounded-full animate-pulse w-1/2" />
+                <div className="p-4 space-y-3">
+                  <div className="h-3 bg-stone-100 rounded-full animate-pulse w-2/3" />
                   <div className="h-4 bg-stone-100 rounded-full animate-pulse w-3/4" />
-                  <div className="h-4 bg-stone-100 rounded-full animate-pulse w-1/3" />
+                  <div className="h-4 bg-stone-100 rounded-full animate-pulse w-1/2" />
                 </div>
               </div>
             ))}

@@ -16,18 +16,18 @@ export default function ProductCarousel({ products = [] }) {
     <Swiper
       modules={[Autoplay]}
       slidesPerView={2}
-      spaceBetween={16}
+      spaceBetween={20}
       loop
       breakpoints={{
-        640: { slidesPerView: 3 },
-        1024: { slidesPerView: 4 },
+        640: { slidesPerView: 3, spaceBetween: 24 },
+        1024: { slidesPerView: 4, spaceBetween: 28 },
       }}
       autoplay={{
-        delay: 3000,
+        delay: 3500,
         disableOnInteraction: false,
         pauseOnMouseEnter: true,
       }}
-      className="!pb-2"
+      className="!pb-4"
     >
       {items.map((p, i) => (
         <SwiperSlide key={`${p.id}-${i}`}>

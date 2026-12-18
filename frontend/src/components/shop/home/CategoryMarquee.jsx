@@ -1,7 +1,7 @@
 ﻿import { Link } from 'react-router-dom';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, FreeMode } from 'swiper/modules';
-import { Tag } from 'lucide-react';
+import { Tag, ArrowRight } from 'lucide-react';
 import { optimizeImage } from '../../../utils/optimizeImage';
 
 import 'swiper/css';
@@ -14,14 +14,17 @@ export default function CategoryMarquee({ categories = [] }) {
   const loopItems = [...categories, ...categories];
 
   return (
-    <section className="bg-rose-50/60 border-y border-stone-100 py-5 overflow-hidden">
+    <section className="bg-gradient-to-r from-rose-50 via-amber-50 to-rose-50 border-y border-stone-100 py-6 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-3">
+        <h3 className="text-sm font-semibold text-stone-600 uppercase tracking-wider">Explorer par catégorie</h3>
+      </div>
       <Swiper
         modules={[Autoplay, FreeMode]}
         slidesPerView="auto"
-        spaceBetween={16}
+        spaceBetween={12}
         loop
         freeMode={{ enabled: true, momentum: false }}
-        speed={6000}
+        speed={5000}
         autoplay={{
           delay: 0,
           disableOnInteraction: false,
@@ -32,9 +35,9 @@ export default function CategoryMarquee({ categories = [] }) {
           <SwiperSlide key={`${cat.id}-${i}`} className="!w-auto">
             <Link
               to={`/products?category=${cat.slug}`}
-              className="flex items-center gap-2.5 bg-white border border-stone-100 rounded-full pl-2 pr-4 py-2 hover:border-rose-300 transition-colors whitespace-nowrap"
+              className="group flex items-center gap-3 bg-white/90 backdrop-blur-sm border border-stone-200 rounded-full pl-3 pr-5 py-2.5 hover:border-rose-300 hover:shadow-md hover:shadow-rose-100/50 hover:-translate-y-0.5 transition-all duration-300 whitespace-nowrap"
             >
-              <span className="w-8 h-8 rounded-full overflow-hidden bg-stone-100 shrink-0 flex items-center justify-center text-stone-300">
+              <span className="w-10 h-10 rounded-full overflow-hidden bg-gradient-to-br from-stone-100 to-stone-200 shrink-0 flex items-center justify-center text-stone-400 group-hover:scale-110 transition-transform">
                 {cat.imageUrl ? (
                   <img
                     src={optimizeImage(cat.imageUrl, { width: 80, quality: 70 })}
@@ -46,12 +49,13 @@ export default function CategoryMarquee({ categories = [] }) {
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <Tag size={14} />
+                  <Tag size={16} />
                 )}
               </span>
-              <span className="text-sm font-semibold text-stone-700">
+              <span className="text-sm font-semibold text-stone-700 group-hover:text-rose-600 transition-colors">
                 {cat.name}
               </span>
+              <ArrowRight size={14} className="text-stone-400 group-hover:text-rose-500 group-hover:translate-x-1 transition-all opacity-0 group-hover:opacity-100" />
             </Link>
           </SwiperSlide>
         ))}

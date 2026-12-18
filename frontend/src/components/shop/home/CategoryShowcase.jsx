@@ -13,8 +13,8 @@ function Pill({ on, color, onClick, children }) {
     <button
       type="button"
       onClick={onClick}
-      className="shrink-0 px-4 py-1.5 rounded-full text-sm font-medium border transition-colors"
-      style={on ? { background: color, borderColor: color, color: '#fff' } : { borderColor: color + '55', color }}
+      className="shrink-0 px-4 py-2 rounded-full text-sm font-medium border transition-all duration-300 hover:shadow-md"
+      style={on ? { background: color, borderColor: color, color: '#fff', transform: 'scale(1.05)' } : { borderColor: color + '55', color, backgroundColor: color + '08' }}
     >
       {children}
     </button>
@@ -99,7 +99,7 @@ export default function CategoryShowcase({ categories = [] }) {
   if (!main.length) return null;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
       <CategoryUniverses categories={main} />
       {main.map((category) => (
         <CategoryBlock key={category.id} category={category} />
