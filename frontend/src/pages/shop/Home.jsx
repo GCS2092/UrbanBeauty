@@ -38,8 +38,8 @@ export default function Home() {
 
       {/* Hero */}
       <section className="relative bg-gradient-to-br from-rose-50 via-stone-50 to-amber-50 overflow-hidden">
-        {/* Bannière codes promos défilants */}
-        <div className="bg-gradient-to-r from-rose-500 to-amber-500 text-white py-2.5 overflow-hidden">
+        {/* Bannière codes promos défilants - désactivée pour l'instant */}
+        {/* <div className="bg-gradient-to-r from-rose-500 to-amber-500 text-white py-2.5 overflow-hidden">
           <div className="vitrine-track flex gap-8 items-center whitespace-nowrap">
             {['BIENVENUE10', 'LIVRAISONGRAT', 'NOUVEAUTE20', 'SONSHOP15', 'ETE2025', 'VIP25'].map((code, i) => (
               <div key={i} className="flex items-center gap-2 text-sm font-medium">
@@ -47,7 +47,6 @@ export default function Home() {
                 <span>- Économisez sur votre commande</span>
               </div>
             ))}
-            {/* Duplication pour effet de boucle infinie */}
             {['BIENVENUE10', 'LIVRAISONGRAT', 'NOUVEAUTE20', 'SONSHOP15', 'ETE2025', 'VIP25'].map((code, i) => (
               <div key={`dup-${i}`} className="flex items-center gap-2 text-sm font-medium">
                 <span className="bg-white/20 px-2 py-0.5 rounded text-xs font-bold tracking-wider">{code}</span>
@@ -55,7 +54,7 @@ export default function Home() {
               </div>
             ))}
           </div>
-        </div>
+        </div> */}
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-28 relative">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-16 items-center">
