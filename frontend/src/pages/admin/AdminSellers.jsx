@@ -230,78 +230,85 @@ export default function AdminSellers() {
             <p className="font-medium">Aucun vendeur trouvé</p>
           </div>
         ) : (
-          <div className="p-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredSellers.map((s) => (
-                <div key={s.id} className="border border-gray-200 rounded-xl overflow-hidden hover:shadow-md hover:border-gray-300 transition-all">
-                  {/* Header with avatar */}
-                  <div className="px-4 py-4 bg-gray-50 border-b border-gray-100 flex items-center gap-3">
-                    <div className="h-12 w-12 rounded-full bg-gray-900 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
-                      {getInitials(s)}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="font-semibold text-gray-900 truncate">
-                        {s.firstName} {s.lastName}
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-gray-100 bg-gray-50 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                  <th className="px-6 py-3">Vendeur</th>
+                  <th className="px-6 py-3">Email</th>
+                  <th className="px-6 py-3">Téléphone</th>
+                  <th className="px-6 py-3">Produits</th>
+                  <th className="px-6 py-3">Commandes</th>
+                  <th className="px-6 py-3">Inscrit le</th>
+                  <th className="px-6 py-3">Statut</th>
+                  <th className="px-6 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {filteredSellers.map((s) => (
+                  <tr key={s.id} className="hover:bg-gray-50 transition-colors">
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-3">
+                        <div className="h-9 w-9 rounded-full bg-gray-900 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+                          {getInitials(s)}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-medium text-gray-900 truncate">
+                            {s.firstName} {s.lastName}
+                          </div>
+                        </div>
                       </div>
+                    </td>
+                    <td className="px-6 py-4 text-gray-600">{s.email}</td>
+                    <td className="px-6 py-4 text-gray-600">
+                      {s.phone || <span className="text-gray-300 italic">—</span>}
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className="text-gray-900 font-medium">{s._count?.sellerProducts || 0}</span>
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className="text-gray-900 font-medium">{s._count?.orders || 0}</span>
+                    </td>
+                    <td className="px-6 py-4 text-gray-600">
+                      {s.createdAt ? formatDate(s.createdAt) : '—'}
+                    </td>
+                    <td className="px-6 py-4">
                       <span
                         className={`px-2 py-0.5 rounded-full text-xs font-medium ${s.isActive ? "bg-emerald-100 text-emerald-700" : "bg-gray-100 text-gray-500"}`}
                       >
                         {s.isActive ? "Actif" : "Inactif"}
                       </span>
-                    </div>
-                  </div>
-
-                  {/* Content */}
-                  <div className="p-4 space-y-3">
-                    <div className="text-sm text-gray-600 truncate">{s.email}</div>
-                    <div className="text-sm text-gray-600">
-                      {s.phone || <span className="text-gray-300 italic">—</span>}
-                    </div>
-
-                    <div className="flex items-center justify-between text-sm">
-                      <div>
-                        <div className="text-xs text-gray-500">Produits</div>
-                        <div className="font-medium text-gray-900">{s._count?.sellerProducts || 0}</div>
+                    </td>
+                    <td className="px-6 py-4 text-right">
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          onClick={() => openDetailsModal(s)}
+                          className="text-xs px-3 py-1.5 rounded-md border border-gray-200 text-gray-600 hover:bg-gray-100 transition-colors font-medium"
+                        >
+                          Détails
+                        </button>
+                        <button
+                          onClick={() => openEdit(s)}
+                          className="text-xs px-3 py-1.5 rounded-md border border-gray-200 text-gray-600 hover:bg-gray-100 transition-colors font-medium"
+                        >
+                          Modifier
+                        </button>
+                        <button
+                          onClick={() => handleToggleActive(s)}
+                          className={`text-xs px-3 py-1.5 rounded-md border transition-colors font-medium ${
+                            s.isActive
+                              ? "border-red-200 text-red-600 hover:bg-red-50"
+                              : "border-emerald-200 text-emerald-600 hover:bg-emerald-50"
+                          }`}
+                        >
+                          {s.isActive ? "Désactiver" : "Activer"}
+                        </button>
                       </div>
-                      <div className="text-right">
-                        <div className="text-xs text-gray-500">Commandes</div>
-                        <div className="font-medium text-gray-900">{s._count?.orders || 0}</div>
-                      </div>
-                    </div>
-
-                    <div className="text-xs text-gray-500">
-                      Inscrit le {s.createdAt ? formatDate(s.createdAt) : '—'}
-                    </div>
-
-                    {/* Actions */}
-                    <div className="flex flex-wrap gap-2 pt-3 border-t border-gray-100">
-                      <button
-                        onClick={() => openDetailsModal(s)}
-                        className="text-xs px-3 py-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-100 font-medium"
-                      >
-                        Détails
-                      </button>
-                      <button
-                        onClick={() => openEdit(s)}
-                        className="text-xs px-3 py-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-100 font-medium"
-                      >
-                        Modifier
-                      </button>
-                      <button
-                        onClick={() => handleToggleActive(s)}
-                        className={`text-xs px-3 py-2 rounded-lg border font-medium ${
-                          s.isActive
-                            ? "border-red-200 text-red-600 hover:bg-red-50"
-                            : "border-emerald-200 text-emerald-600 hover:bg-emerald-50"
-                        }`}
-                      >
-                        {s.isActive ? "Désactiver" : "Activer"}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
       </div>
