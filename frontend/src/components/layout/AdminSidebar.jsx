@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Package, ShoppingBag,
   Tag, Ticket, Users, LogOut, Menu, X, Sparkles,
   CreditCard, Settings, BookOpen, FileText, Shield, Store,
-  ArrowRightLeft, FileSpreadsheet, Truck, Timer, Globe, Moon, Sun
+  ArrowRightLeft, FileSpreadsheet, Truck, Timer, Globe, Moon, Sun, PackagePlus
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import useAuthStore from '../../store/authStore';
@@ -24,6 +24,7 @@ const allLinks = [
   { to: '/admin/stock-transfers', label: 'Transferts',      icon: ArrowRightLeft,              adminOnly: false },
   { to: '/admin/audit',           label: "Journal d'audit", icon: Shield,                      adminOnly: false },
   { to: '/admin/categories',      label: 'Catégories',      icon: Tag,                         adminOnly: false },
+  { to: '/admin/bundles',         label: 'Bundles/Combos',  icon: PackagePlus,                 adminOnly: false },
   { to: '/admin/suppliers',       label: 'Fournisseurs',    icon: Truck,                       adminOnly: false },
   { to: '/admin/sellers',         label: 'Vendeurs',       icon: Users,                       adminOnly: true  },
   { to: '/admin/coupons',         label: 'Coupons',         icon: Ticket,                      adminOnly: true  },

@@ -1,5 +1,5 @@
 ﻿import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { ShoppingBag, Heart, Bell, User, Menu, X, Tag, Search, Timer, Moon, Sun } from 'lucide-react';
+import { ShoppingBag, Heart, Bell, User, Menu, X, Tag, Search, Timer, Moon, Sun, ChevronDown } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import useAuthStore from '../../store/authStore';
 import useCartStore from '../../store/cartStore';
@@ -7,6 +7,7 @@ import useUiStore from '../../store/uiStore';
 import useThemeStore from '../../store/themeStore';
 import { useAuth } from '../../context/AuthContext';
 import { couponsApi } from '../../api/coupons.api';
+import { categoriesApi } from '../../api/categories.api';
 import { STORE_ID } from '../../utils/constants';
 
 const TRACK_TITLE = "Le numéro de commande se trouve dans l'email ou le message WhatsApp de confirmation reçu après votre achat.";
@@ -92,10 +93,29 @@ export default function Navbar() {
 
   // Suivi de commande — champ inline dans le header
   const [trackNumber, setTrackNumber] = useState('');
+  const [categories, setCategories] = useState([]);
+  const [openDropdown, setOpenDropdown] = useState(null);
+
+  // Charger les catégories dynamiquement avec sous-catégories
+  useEffect(() => {
+    categoriesApi.getAll({ storeId: STORE_ID, includeChildren: 'true' })
+      .then(res => {
+        const activeCategories = (res.data || [])
+          .filter(c => c.isActive && !c.parentId) // Catégories principales seulement
+          .sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0));
+        setCategories(activeCategories);
+      })
+      .catch(() => {});
+  }, []);
 
   const navLinks = [
     { to: '/', label: 'Accueil' },
-    { to: '/products', label: 'Boutique' },
+    ...categories.map(cat => ({
+      to: `/products?category=${cat.slug}`,
+      label: cat.name,
+      children: cat.children || [],
+      themeColor: cat.themeColor
+    }))
   ];
 
   useEffect(() => {
@@ -204,6 +224,72 @@ export default function Navbar() {
               </button>
             </div>
           </form>
+
+          {/* Navigation desktop */}
+          <nav className="hidden lg:flex items-center gap-1">
+            {navLinks.map((link) => {
+              const hasChildren = link.children && link.children.length > 0;
+              return (
+                <div
+                  key={link.to}
+                  className="relative"
+                  onMouseEnter={() => setOpenDropdown(link.to)}
+                  onMouseLeave={() => setOpenDropdown(null)}
+                >
+                  <NavLink
+                    to={link.to}
+                    end={link.to === '/'}
+                    className={({ isActive }) =>
+                      `text-sm font-medium px-3 py-2 rounded-lg transition-colors flex items-center gap-1 ${
+                        isActive ? 'text-stone-900 bg-stone-100' : 'text-stone-600 hover:bg-stone-50'
+                      }`
+                    }
+                  >
+                    {link.label}
+                    {hasChildren && <ChevronDown size={14} />}
+                  </NavLink>
+
+                  {/* Dropdown pour sous-catégories */}
+                  {hasChildren && openDropdown === link.to && (
+                    <>
+                      <div className="fixed inset-0 z-40" />
+                      <div
+                        className="absolute top-full left-0 mt-1 bg-white rounded-xl shadow-xl border py-2 z-50 min-w-48"
+                        style={{ borderColor: `${link.themeColor}30` }}
+                      >
+                        <div
+                          className="px-4 py-2 text-xs font-semibold uppercase tracking-wider mb-1"
+                          style={{ color: link.themeColor }}
+                        >
+                          {link.label}
+                        </div>
+                        {link.children.map((child) => (
+                          <NavLink
+                            key={child.id}
+                            to={`/products?category=${child.slug}`}
+                            className="block px-4 py-2 text-sm text-stone-600 hover:bg-stone-50 hover:text-stone-900 transition-colors"
+                            onClick={() => setOpenDropdown(null)}
+                          >
+                            {child.name}
+                          </NavLink>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </div>
+              );
+            })}
+            <NavLink
+              to="/products"
+              className={({ isActive }) =>
+                `text-sm font-medium px-3 py-2 rounded-lg transition-colors ${
+                  isActive ? 'text-stone-900 bg-stone-100' : 'text-stone-600 hover:bg-stone-50'
+                }`
+              }
+            >
+              Tout voir
+            </NavLink>
+          </nav>
 
           {/* Actions */}
           <div className="flex items-center gap-1 shrink-0">
@@ -368,21 +454,57 @@ export default function Navbar() {
               {theme === 'dark' ? 'Mode clair' : 'Mode sombre'}
             </button>
 
-            {navLinks.map((link) => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                end={link.to === '/'}
-                onClick={closeMobileMenu}
-                className={({ isActive }) =>
-                  `text-sm font-medium px-3 py-2.5 rounded-xl transition-colors ${
-                    isActive ? 'text-stone-900 bg-stone-100' : 'text-stone-600 hover:bg-stone-50'
-                  }`
-                }
-              >
-                {link.label}
-              </NavLink>
-            ))}
+            {navLinks.map((link) => {
+              const hasChildren = link.children && link.children.length > 0;
+              return (
+                <div key={link.to}>
+                  <NavLink
+                    to={link.to}
+                    end={link.to === '/'}
+                    onClick={closeMobileMenu}
+                    className={({ isActive }) =>
+                      `text-sm font-medium px-3 py-2.5 rounded-xl transition-colors flex items-center justify-between ${
+                        isActive ? 'text-stone-900 bg-stone-100' : 'text-stone-600 hover:bg-stone-50'
+                      }`
+                    }
+                  >
+                    {link.label}
+                    {hasChildren && <ChevronDown size={14} />}
+                  </NavLink>
+                  {/* Sous-catégories sur mobile */}
+                  {hasChildren && (
+                    <div className="ml-4 mt-1 space-y-1">
+                      {link.children.map((child) => (
+                        <NavLink
+                          key={child.id}
+                          to={`/products?category=${child.slug}`}
+                          onClick={closeMobileMenu}
+                          className={({ isActive }) =>
+                            `block text-sm px-3 py-2 rounded-lg transition-colors ${
+                              isActive ? 'text-stone-900 bg-stone-100' : 'text-stone-600 hover:bg-stone-50'
+                            }`
+                          }
+                        >
+                          {child.name}
+                        </NavLink>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+
+            <NavLink
+              to="/products"
+              onClick={closeMobileMenu}
+              className={({ isActive }) =>
+                `text-sm font-medium px-3 py-2.5 rounded-xl transition-colors ${
+                  isActive ? 'text-stone-900 bg-stone-100' : 'text-stone-600 hover:bg-stone-50'
+                }`
+              }
+            >
+              Tout voir
+            </NavLink>
 
             {/* Panier — mobile (dans le menu) */}
             <Link

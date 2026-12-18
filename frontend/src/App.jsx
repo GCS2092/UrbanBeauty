@@ -35,7 +35,7 @@ import TwoFactorSetup from './pages/auth/TwoFactorSetup';
 import TwoFactorVerify from './pages/auth/TwoFactorVerify';
 
 // ✅ Pages boutique : chargées immédiatement, ce sont celles vues par tous les visiteurs
-import Home from './pages/shop/Home';
+import Home from './pages/home/Home';
 import Products from './pages/shop/Products';
 import ProductDetail from './pages/shop/ProductDetail';
 import About from './pages/shop/About';
@@ -68,6 +68,7 @@ const AdminCountries        = lazy(() => import('./pages/admin/AdminCountries'))
 const AdminProductCountries = lazy(() => import('./pages/admin/AdminProductCountries'));
 const AdminShipping         = lazy(() => import('./pages/admin/AdminShipping'));
 const AdminCategories       = lazy(() => import('./pages/admin/AdminCategories'));
+const AdminBundles          = lazy(() => import('./pages/admin/AdminBundles'));
 const AdminCoupons          = lazy(() => import('./pages/admin/AdminCoupons'));
 const AdminUsers            = lazy(() => import('./pages/admin/AdminUsers'));
 const AdminPayments         = lazy(() => import('./pages/admin/AdminPayments'));
@@ -383,6 +384,11 @@ export default function App() {
                   <Route
                     path="/admin/categories"
                     element={<AdminCategories />}
+                  />
+
+                  <Route
+                    path="/admin/bundles"
+                    element={<AdminBundles />}
                   />
 
                   <Route

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import useAuthStore from '../../store/authStore';
+import { ChevronRight, Folder, FolderOpen } from 'lucide-react';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
@@ -15,6 +16,7 @@ function slugify(str) {
 export default function AdminCategories() {
   const { token } = useAuthStore();
   const [categories, setCategories] = useState([]);
+  const [mainCategories, setMainCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [toast, setToast] = useState(null);
@@ -22,7 +24,17 @@ export default function AdminCategories() {
   // Modal state
   const [modal, setModal] = useState(null); // null | 'create' | 'edit' | 'delete'
   const [selected, setSelected] = useState(null);
-  const [form, setForm] = useState({ name: '', slug: '', imageUrl: '', isActive: true });
+  const [form, setForm] = useState({
+    name: '',
+    slug: '',
+    imageUrl: '',
+    bannerUrl: '',
+    themeColor: '',
+    description: '',
+    parentId: '',
+    displayOrder: 0,
+    isActive: true
+  });
   const [submitting, setSubmitting] = useState(false);
 
   const headers = {
@@ -39,10 +51,11 @@ export default function AdminCategories() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`${API_URL}/api/categories`);
+      const res = await fetch(`${API_URL}/api/categories?includeChildren=true`);
       if (!res.ok) throw new Error('Erreur lors du chargement');
       const data = await res.json();
       setCategories(data);
+      setMainCategories(data.filter(c => !c.parentId));
     } catch (e) {
       setError(e.message);
     } finally {
@@ -55,15 +68,35 @@ export default function AdminCategories() {
   }, []);
 
   // Open create modal
-  const openCreate = () => {
-    setForm({ name: '', slug: '', imageUrl: '', isActive: true });
+  const openCreate = (parentId = null) => {
+    setForm({
+      name: '',
+      slug: '',
+      imageUrl: '',
+      bannerUrl: '',
+      themeColor: '',
+      description: '',
+      parentId: parentId || '',
+      displayOrder: 0,
+      isActive: true
+    });
     setSelected(null);
     setModal('create');
   };
 
   // Open edit modal
   const openEdit = (cat) => {
-    setForm({ name: cat.name, slug: cat.slug, imageUrl: cat.imageUrl || '', isActive: cat.isActive ?? true });
+    setForm({
+      name: cat.name,
+      slug: cat.slug,
+      imageUrl: cat.imageUrl || '',
+      bannerUrl: cat.bannerUrl || '',
+      themeColor: cat.themeColor || '',
+      description: cat.description || '',
+      parentId: cat.parentId || '',
+      displayOrder: cat.displayOrder || 0,
+      isActive: cat.isActive ?? true
+    });
     setSelected(cat);
     setModal('edit');
   };
@@ -257,8 +290,8 @@ export default function AdminCategories() {
       {/* Modal Create / Edit */}
       {(modal === 'create' || modal === 'edit') && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md">
-            <div className="flex items-center justify-between p-6 border-b border-gray-100">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between p-6 border-b border-gray-100 sticky top-0 bg-white">
               <h2 className="text-lg font-semibold text-gray-900">
                 {modal === 'create' ? 'Nouvelle catégorie' : 'Modifier la catégorie'}
               </h2>
@@ -273,7 +306,7 @@ export default function AdminCategories() {
                   value={form.name}
                   onChange={handleFormChange}
                   required
-                  placeholder="Ex: Robes Africaines"
+                  placeholder="Ex: Vêtements"
                   className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black/20 focus:border-gray-400 transition"
                 />
               </div>
@@ -285,24 +318,99 @@ export default function AdminCategories() {
                   value={form.slug}
                   onChange={handleFormChange}
                   required
-                  placeholder="Ex: robes-africaines"
+                  placeholder="Ex: vetements"
                   className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-black/20 focus:border-gray-400 transition"
                 />
                 <p className="text-xs text-gray-400 mt-1">Généré automatiquement depuis le nom</p>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">URL de l'image</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Catégorie parent (sous-catégorie)</label>
+                <select
+                  name="parentId"
+                  value={form.parentId}
+                  onChange={handleFormChange}
+                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black/20 focus:border-gray-400 transition"
+                >
+                  <option value="">Aucune (catégorie principale)</option>
+                  {mainCategories.map(cat => (
+                    <option key={cat.id} value={cat.id}>{cat.name}</option>
+                  ))}
+                </select>
+                <p className="text-xs text-gray-400 mt-1">Laissez vide pour une catégorie principale</p>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                <textarea
+                  name="description"
+                  value={form.description}
+                  onChange={handleFormChange}
+                  placeholder="Description de la catégorie..."
+                  rows={2}
+                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black/20 focus:border-gray-400 transition"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Ordre d'affichage</label>
+                  <input
+                    type="number"
+                    name="displayOrder"
+                    value={form.displayOrder}
+                    onChange={handleFormChange}
+                    min="0"
+                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black/20 focus:border-gray-400 transition"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Couleur thème</label>
+                  <div className="flex gap-2">
+                    <input
+                      type="color"
+                      name="themeColor"
+                      value={form.themeColor || '#e11d48'}
+                      onChange={handleFormChange}
+                      className="w-12 h-10 rounded border border-gray-200 cursor-pointer"
+                    />
+                    <input
+                      type="text"
+                      name="themeColor"
+                      value={form.themeColor || ''}
+                      onChange={handleFormChange}
+                      placeholder="#e11d48"
+                      className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-black/20 focus:border-gray-400 transition"
+                    />
+                  </div>
+                  <p className="text-xs text-gray-400 mt-1">Couleur pour les bannières et accents</p>
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">URL de l'icône (petite)</label>
                 <input
                   type="url"
                   name="imageUrl"
                   value={form.imageUrl}
                   onChange={handleFormChange}
-                  placeholder="https://example.com/image.jpg"
+                  placeholder="https://example.com/icon.jpg"
                   className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black/20 focus:border-gray-400 transition"
                 />
                 {form.imageUrl && (
-                  <img src={form.imageUrl} alt="preview" className="mt-2 h-16 w-16 rounded-lg object-cover border border-gray-200" onError={(e) => e.target.style.display = 'none'} />
+                  <img src={form.imageUrl} alt="preview" className="mt-2 h-12 w-12 rounded-lg object-cover border border-gray-200" onError={(e) => e.target.style.display = 'none'} />
                 )}
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">URL de la bannière (grande)</label>
+                <input
+                  type="url"
+                  name="bannerUrl"
+                  value={form.bannerUrl}
+                  onChange={handleFormChange}
+                  placeholder="https://example.com/banner.jpg"
+                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black/20 focus:border-gray-400 transition"
+                />
+                {form.bannerUrl && (
+                  <img src={form.bannerUrl} alt="banner preview" className="mt-2 h-24 w-full rounded-lg object-cover border border-gray-200" onError={(e) => e.target.style.display = 'none'} />
+                )}
+                <p className="text-xs text-gray-400 mt-1">Image de fond pour la section catégorie (recommandé: 1200x300px)</p>
               </div>
               <div className="flex items-center justify-between py-2">
                 <label className="text-sm font-medium text-gray-700">Catégorie active</label>

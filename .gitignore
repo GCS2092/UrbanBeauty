@@ -7,3 +7,6 @@ frontend-tech/
 .env*
 
 .env
+
+*.bak
+frontend/dev-dist/

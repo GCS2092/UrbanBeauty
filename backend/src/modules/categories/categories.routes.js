@@ -15,11 +15,56 @@ const router = express.Router();
  *     summary: Liste des catégories
  *     tags: [Catégories]
  *     security: []
+ *     parameters:
+ *       - in: query
+ *         name: parentId
+ *         schema: { type: string }
+ *         description: Filtrer par catégorie parent (sous-catégories)
+ *       - in: query
+ *         name: includeChildren
+ *         schema: { type: boolean, default: true }
+ *         description: Inclure les sous-catégories
  *     responses:
  *       200:
  *         description: Liste des catégories
  */
 router.get('/', apiLimiter, categoriesController.getCategories);
+
+/**
+ * @swagger
+ * /api/categories/{id}:
+ *   get:
+ *     summary: Détails d'une catégorie
+ *     tags: [Catégories]
+ *     security: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: string }
+ *     responses:
+ *       200:
+ *         description: Détails de la catégorie avec parent et enfants
+ */
+router.get('/:id', apiLimiter, categoriesController.getCategoryById);
+
+/**
+ * @swagger
+ * /api/categories/slug/{slug}:
+ *   get:
+ *     summary: Détails d'une catégorie par slug
+ *     tags: [Catégories]
+ *     security: []
+ *     parameters:
+ *       - in: path
+ *         name: slug
+ *         required: true
+ *         schema: { type: string }
+ *     responses:
+ *       200:
+ *         description: Détails de la catégorie avec parent et enfants
+ */
+router.get('/slug/:slug', apiLimiter, categoriesController.getCategoryBySlug);
 
 /**
  * @swagger

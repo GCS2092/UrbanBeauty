@@ -101,14 +101,21 @@ model Address {
 
 model Category {
   blockedCountries CategoryBlockedCountry[]
-  id        String    @id @default(cuid())
-  name      String
-  slug      String    @unique
-  imageUrl  String?   @db.Text
-  isActive  Boolean   @default(true)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  products  Product[]
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  parentId    String?
+  parent      Category? @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
+  children    Category[] @relation("CategoryHierarchy")
+  imageUrl    String?   @db.Text
+  bannerUrl   String?   @db.Text
+  themeColor  String?   // Couleur thème pour l'univers (ex: #e11d48 pour rose)
+  description String?  @db.Text
+  displayOrder Int     @default(0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  products    Product[]
 }
 
 model Product {
@@ -149,6 +156,7 @@ model Product {
   transferItems      StockTransferItem[]
   wishlist           Wishlist[]
   countries          ProductCountry[]
+  bundleItems        BundleItem[]
 
   @@index([categoryId], map: "Product_categoryId_fkey")
   @@index([storeId], map: "Product_storeId_fkey")
@@ -304,6 +312,7 @@ model Order {
   statusHistory        OrderStatusHistory[]
   tracking             OrderTracking[]
   payments             Payment[]
+  orderBundles         OrderBundle[]
   confirmationEmailStatus String?  @default("PENDING") // PENDING | SENT | FAILED
   confirmationEmailError  String?  @db.Text
   @@index([storeId])
@@ -597,6 +606,52 @@ model StockAlert {
   @@index([productId, variantId, notifiedAt])
   @@index([userId], map: "StockAlert_userId_fkey")
   @@index([variantId], map: "StockAlert_variantId_fkey")
+}
+
+model Bundle {
+  id          String         @id @default(cuid())
+  name        String
+  slug        String         @unique
+  description String?        @db.Text
+  imageUrl    String?        @db.Text
+  discountType DiscountType  @default(PERCENTAGE)
+  discountValue Int          // % ou montant fixe selon discountType
+  minProducts Int            @default(2) // Nombre minimum de produits requis
+  isActive    Boolean        @default(true)
+  startDate   DateTime?
+  endDate     DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  items       BundleItem[]
+  orders      OrderBundle[]
+}
+
+model BundleItem {
+  id        String  @id @default(cuid())
+  bundleId  String
+  productId String
+  quantity  Int     @default(1)
+  createdAt DateTime @default(now())
+  bundle    Bundle  @relation(fields: [bundleId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id])
+
+  @@unique([bundleId, productId])
+  @@index([bundleId])
+  @@index([productId])
+}
+
+model OrderBundle {
+  id        String   @id @default(cuid())
+  orderId   String
+  bundleId  String
+  discount  Int      // Montant de la réduction appliquée
+  createdAt DateTime @default(now())
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  bundle    Bundle   @relation(fields: [bundleId], references: [id])
+
+  @@unique([orderId, bundleId])
+  @@index([orderId])
+  @@index([bundleId])
 }
 
 enum Role {
