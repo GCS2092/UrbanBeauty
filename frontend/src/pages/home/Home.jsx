@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueries } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { Sparkles, TrendingUp } from 'lucide-react';
 import { categoriesApi } from '../../api/categories.api';
@@ -42,26 +42,16 @@ export default function Home() {
     [cat.slug, ...(cat.children?.map(c => c.slug) || [])]
   );
 
-  const categoryQueries = mainCategories.map((category) => ({
-    queryKey: ['products', { category: category.slug, storeId: STORE_ID, limit: 8 }],
-    queryFn: () =>
-      productsApi
-        .getAll({
-          page: 1,
-          limit: 8,
-          category: category.slug,
-          storeId: STORE_ID,
-        })
-        .then((r) => r.data),
-  }));
-
-  // Utiliser useQuery pour chaque catégorie (mais lazy loading)
-  const productQueries = categoryQueries.map((query, index) => {
-    const isVisible = visibleSections.has(index + 1); // +1 car 0 est pour featured
-    return useQuery({
-      ...query,
-      enabled: isVisible,
-    });
+  // useQueries : le nombre de categories peut changer sans casser l'ordre des hooks
+  const productQueries = useQueries({
+    queries: mainCategories.map((category, index) => ({
+      queryKey: ['products', { category: category.slug, storeId: STORE_ID, limit: 8 }],
+      queryFn: () =>
+        productsApi
+          .getAll({ page: 1, limit: 8, category: category.slug, storeId: STORE_ID })
+          .then((r) => r.data),
+      enabled: visibleSections.has(index + 1), // +1 car 0 = nouveautes
+    })),
   });
 
   // Intersection Observer pour lazy loading
@@ -71,7 +61,7 @@ export default function Home() {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             const index = parseInt(entry.target.dataset.index);
-            setVisibleSections((prev) => new Set([...prev, index]));
+            setVisibleSections((prev) => (prev.has(index) ? prev : new Set([...prev, index])));
           }
         });
       },
@@ -83,7 +73,7 @@ export default function Home() {
     });
 
     return () => observer.disconnect();
-  }, [mainCategories]);
+  }, [mainCategories.length]);
 
   const featured = featuredProducts?.data || [];
   const hasProducts = featured.length > 0 || mainCategories.some((_, i) => productQueries[i]?.data?.data?.length > 0);

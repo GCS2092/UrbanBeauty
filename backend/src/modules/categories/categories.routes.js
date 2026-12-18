@@ -8,6 +8,15 @@ const { checkValidation } = require('../../middlewares/validation.middleware');
 
 const router = express.Router();
 
+const HEX_COLOR = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+const categoryFieldRules = [
+  body('themeColor').optional({ checkFalsy: true }).matches(HEX_COLOR).withMessage('Couleur thème invalide (ex: #e11d48)'),
+  body('bannerUrl').optional({ checkFalsy: true }).isString().isLength({ max: 2000 }),
+  body('imageUrl').optional({ checkFalsy: true }).isString().isLength({ max: 2000 }),
+  body('parentId').optional({ checkFalsy: true }).isString(),
+  body('displayOrder').optional({ checkFalsy: true }).isInt({ min: 0, max: 9999 }),
+];
+
 /**
  * @swagger
  * /api/categories:
@@ -87,6 +96,7 @@ router.get('/slug/:slug', apiLimiter, categoriesController.getCategoryBySlug);
 router.post('/', authenticate, requireAdmin,
   body('name').notEmpty(),
   body('slug').notEmpty(),
+  ...categoryFieldRules,
   checkValidation,
   categoriesController.createCategory
 );
@@ -114,6 +124,7 @@ router.post('/', authenticate, requireAdmin,
 router.put('/:id', authenticate, requireAdmin,
   body('name').optional().notEmpty(),
   body('slug').optional().notEmpty(),
+  ...categoryFieldRules,
   checkValidation,
   categoriesController.updateCategory
 );

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import useAuthStore from '../../store/authStore';
 import { ChevronRight, Folder, FolderOpen } from 'lucide-react';
+import CategoryBanner from '../../components/home/CategoryBanner';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
@@ -398,7 +399,7 @@ export default function AdminCategories() {
                 )}
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">URL de la bannière (grande)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">URL de la bannière (optionnelle)</label>
                 <input
                   type="url"
                   name="bannerUrl"
@@ -410,7 +411,15 @@ export default function AdminCategories() {
                 {form.bannerUrl && (
                   <img src={form.bannerUrl} alt="banner preview" className="mt-2 h-24 w-full rounded-lg object-cover border border-gray-200" onError={(e) => e.target.style.display = 'none'} />
                 )}
-                <p className="text-xs text-gray-400 mt-1">Image de fond pour la section catégorie (recommandé: 1200x300px)</p>
+                {!form.bannerUrl && (
+                  <div className="mt-2">
+                    <CategoryBanner
+                      preview
+                      category={{ name: form.name || 'Aperçu', slug: form.slug, themeColor: form.themeColor, description: form.description }}
+                    />
+                  </div>
+                )}
+                <p className="text-xs text-gray-400 mt-1">Laisser vide pour une bannière générée automatiquement selon la couleur du thème (aperçu ci-dessus). Si image : 1200x300px recommandé.</p>
               </div>
               <div className="flex items-center justify-between py-2">
                 <label className="text-sm font-medium text-gray-700">Catégorie active</label>
