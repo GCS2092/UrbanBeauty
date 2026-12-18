@@ -176,13 +176,13 @@ export default function AdminCategories() {
     })
     .filter(Boolean);
 
-  const renderRow = (cat, siblings, index, isChild) => {
+  const renderCard = (cat, siblings, index, isChild) => {
     const color = getCategoryTheme(cat).color;
     const count = isChild ? ownCount(cat) : groupCount(cat);
     return (
-      <tr key={cat.id} className={`hover:bg-gray-50 transition-colors ${cat.isActive ? '' : 'opacity-60'}`}>
-        <td className="px-4 py-3">
-          <div className={`flex items-center gap-2 ${isChild ? 'pl-8' : ''}`}>
+      <div key={cat.id} className={`border border-gray-200 rounded-xl overflow-hidden hover:shadow-md hover:border-gray-300 transition-all ${cat.isActive ? '' : 'opacity-60'}`}>
+        <div className="p-4 space-y-3">
+          <div className={`flex items-center gap-2 ${isChild ? 'pl-4' : ''}`}>
             {isChild && <CornerDownRight size={14} className="text-gray-300 shrink-0" />}
             <span className="w-3 h-3 rounded-full shrink-0" style={{ background: color }} />
             <span className={`text-gray-900 ${isChild ? '' : 'font-semibold'}`}>{cat.name}</span>
@@ -190,10 +190,12 @@ export default function AdminCategories() {
               <span className="text-xs text-gray-400">{cat.children.length} sous-cat.</span>
             )}
           </div>
-        </td>
-        <td className="px-4 py-3"><span className="bg-gray-100 text-gray-600 px-2 py-1 rounded text-xs font-mono">{cat.slug}</span></td>
-        <td className="px-4 py-3 text-gray-600">{count}</td>
-        <td className="px-4 py-3">
+
+          <div className="flex items-center justify-between">
+            <span className="bg-gray-100 text-gray-600 px-2 py-1 rounded text-xs font-mono">{cat.slug}</span>
+            <span className="text-xs text-gray-500">{count} produit{count !== 1 ? 's' : ''}</span>
+          </div>
+
           <button
             onClick={() => toggleActive(cat)}
             title={cat.isActive ? 'Cliquer pour désactiver' : 'Cliquer pour activer'}
@@ -202,9 +204,8 @@ export default function AdminCategories() {
             {cat.isActive ? <Eye size={12} /> : <EyeOff size={12} />}
             {cat.isActive ? 'Active' : 'Inactive'}
           </button>
-        </td>
-        <td className="px-4 py-3">
-          <div className="flex items-center justify-end gap-1">
+
+          <div className="flex items-center justify-end gap-1 pt-2 border-t border-gray-100">
             <button onClick={() => move(siblings, index, -1)} disabled={index === 0} title="Monter" className="p-1.5 rounded border border-gray-200 text-gray-500 hover:bg-gray-100 disabled:opacity-30"><ChevronUp size={14} /></button>
             <button onClick={() => move(siblings, index, 1)} disabled={index === siblings.length - 1} title="Descendre" className="p-1.5 rounded border border-gray-200 text-gray-500 hover:bg-gray-100 disabled:opacity-30"><ChevronDown size={14} /></button>
             {!isChild && (
@@ -213,8 +214,8 @@ export default function AdminCategories() {
             <button onClick={() => openEdit(cat)} title="Modifier" className="p-1.5 rounded border border-gray-200 text-gray-500 hover:bg-gray-100"><Pencil size={14} /></button>
             <button onClick={() => openDelete(cat)} title="Supprimer" className="p-1.5 rounded border border-red-200 text-red-500 hover:bg-red-50"><Trash2 size={14} /></button>
           </div>
-        </td>
-      </tr>
+        </div>
+      </div>
     );
   };
 
@@ -251,7 +252,7 @@ export default function AdminCategories() {
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto shadow-sm">
+      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
         {loading ? (
           <div className="py-20 text-center text-gray-400">Chargement...</div>
         ) : visible.length === 0 ? (
@@ -260,27 +261,18 @@ export default function AdminCategories() {
             <p className="font-medium">{q ? 'Aucun résultat' : 'Aucune catégorie'}</p>
           </div>
         ) : (
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-gray-100 bg-gray-50 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                <th className="px-4 py-3">Nom</th>
-                <th className="px-4 py-3">Slug</th>
-                <th className="px-4 py-3">Produits</th>
-                <th className="px-4 py-3">Statut</th>
-                <th className="px-4 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
+          <div className="p-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {visible.map((m) => {
                 const mainIdx = tree.findIndex((x) => x.id === m.id);
                 const kids = m.children || [];
                 return [
-                  renderRow(m, tree, mainIdx, false),
-                  ...m.kidsShown.map((c) => renderRow(c, kids, kids.findIndex((x) => x.id === c.id), true)),
+                  renderCard(m, tree, mainIdx, false),
+                  ...m.kidsShown.map((c) => renderCard(c, kids, kids.findIndex((x) => x.id === c.id), true)),
                 ];
               })}
-            </tbody>
-          </table>
+            </div>
+          </div>
         )}
       </div>
 

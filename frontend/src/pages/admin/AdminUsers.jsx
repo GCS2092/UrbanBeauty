@@ -237,7 +237,7 @@ const handleResetPassword = async () => {
         </div>
       )}
 
-      {/* Tableau */}
+      {/* Card Grid */}
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
         {loading ? (
           <div className="flex items-center justify-center py-20 text-gray-400">
@@ -253,63 +253,47 @@ const handleResetPassword = async () => {
             <p className="font-medium">Aucun utilisateur trouvé</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-gray-100 bg-gray-50 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                  <th className="px-4 sm:px-6 py-3">Utilisateur</th>
-                  <th className="px-4 sm:px-6 py-3 hidden sm:table-cell">Rôle</th>
-                  <th className="px-4 sm:px-6 py-3 hidden md:table-cell">Téléphone</th>
-                  <th className="px-4 sm:px-6 py-3 hidden md:table-cell">Commandes</th>
-                  <th className="px-4 sm:px-6 py-3 hidden lg:table-cell">Inscrit le</th>
-                  <th className="px-4 sm:px-6 py-3">Boutiques</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {filtered.map((u) => (
-                  <tr key={u.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-4 sm:px-6 py-4">
-                      <div className="flex items-center gap-3">
-                        <div className="h-9 w-9 rounded-full bg-gray-900 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
-                          {getInitials(u)}
-                        </div>
-                        <div className="min-w-0">
-                          <div className="font-medium text-gray-900 truncate">
-                            {u.firstName} {u.lastName}
-                          </div>
-                          <div className="text-xs text-gray-400 truncate">{u.email}</div>
-                          <span className={`sm:hidden inline-block mt-1 px-2 py-0.5 rounded-full text-xs font-medium ${u.role === 'ADMIN' ? 'bg-purple-100 text-purple-700' : 'bg-gray-100 text-gray-600'}`}>
-                            {u.role || 'CUSTOMER'}
-                          </span>
-                        </div>
+          <div className="p-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {filtered.map((u) => (
+                <div key={u.id} className="border border-gray-200 rounded-xl overflow-hidden hover:shadow-md hover:border-gray-300 transition-all">
+                  <div className="p-4 space-y-3">
+                    <div className="flex items-center gap-3">
+                      <div className="h-10 w-10 rounded-full bg-gray-900 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
+                        {getInitials(u)}
                       </div>
-                    </td>
-                    <td className="px-4 sm:px-6 py-4 hidden sm:table-cell">
+                      <div className="min-w-0 flex-1">
+                        <div className="font-medium text-gray-900 truncate">
+                          {u.firstName} {u.lastName}
+                        </div>
+                        <div className="text-xs text-gray-400 truncate">{u.email}</div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between">
                       <span className={`px-2 py-1 rounded-full text-xs font-medium ${u.role === 'ADMIN' ? 'bg-purple-100 text-purple-700' : 'bg-gray-100 text-gray-600'}`}>
                         {u.role || 'CUSTOMER'}
                       </span>
-                    </td>
-                    <td className="px-4 sm:px-6 py-4 text-gray-600 hidden md:table-cell">
-                      {u.phone || '—'}
-                    </td>
-                    <td className="px-4 sm:px-6 py-4 text-gray-600 hidden md:table-cell">
-                      {u._count?.orders ?? 0}
-                    </td>
-                    <td className="px-4 sm:px-6 py-4 text-gray-600 hidden lg:table-cell">
-                      {u.createdAt ? formatDate(u.createdAt) : '—'}
-                    </td>
-                    <td className="px-4 sm:px-6 py-4">
-                      <button
-                        onClick={() => openAssignModal(u)}
-                        className="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-medium text-gray-700 hover:bg-gray-100 transition-colors"
-                      >
-                        Gérer
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                      <span className="text-xs text-gray-500">
+                        {u._count?.orders ?? 0} commande{u._count?.orders !== 1 ? 's' : ''}
+                      </span>
+                    </div>
+
+                    <div className="text-xs text-gray-500 space-y-1">
+                      <div>{u.phone || '—'}</div>
+                      <div>{u.createdAt ? formatDate(u.createdAt) : '—'}</div>
+                    </div>
+
+                    <button
+                      onClick={() => openAssignModal(u)}
+                      className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs font-medium text-gray-700 hover:bg-gray-100 transition-colors"
+                    >
+                      Gérer les boutiques
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </div>

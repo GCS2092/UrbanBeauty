@@ -25,7 +25,7 @@ function toBool(val) {
 }
 
 // ─── Validation d'une ligne ─────────────────────────────────
-function validateRow(row, categoriesMap, storesMap) {
+function validateRow(row, categoriesMap, storesMap, nonLeaf) {
   const errors = [];
 
   if (!row.name || !String(row.name).trim()) errors.push('Champ "name" manquant');
@@ -39,6 +39,10 @@ function validateRow(row, categoriesMap, storesMap) {
     errors.push('Champ "categorySlug" manquant (obligatoire — categoryId est requis en base)');
   } else if (!categoriesMap.has(catKey)) {
     errors.push(`Catégorie inconnue : "${row.categorySlug}"`);
+  }
+
+  if (catKey && nonLeaf && nonLeaf.has(catKey)) {
+    errors.push(`La catégorie "${row.categorySlug}" contient des sous-catégories : indiquez une sous-catégorie précise`);
   }
 
   const storeKey = normKey(row.storeCode);
@@ -73,10 +77,12 @@ async function importFromBuffer(buffer) {
 
   // Préchargement des références — clés normalisées (trim + lowercase)
   const [categories, stores] = await Promise.all([
-    prisma.category.findMany({ select: { id: true, slug: true } }),
+    prisma.category.findMany({ select: { id: true, slug: true, parentId: true } }),
     prisma.store.findMany({ select: { id: true, code: true } }),
   ]);
   const categoriesMap = new Map(categories.map((c) => [normKey(c.slug), c.id]));
+  const parentIds = new Set(categories.map((c) => c.parentId).filter(Boolean));
+  const nonLeaf = new Set(categories.filter((c) => parentIds.has(c.id)).map((c) => normKey(c.slug)));
   const storesMap = new Map(stores.map((s) => [normKey(s.code), s.id]));
 
   const report = { total: rows.length, created: 0, updated: 0, skipped: 0, errors: [], warnings: [] };
@@ -89,7 +95,7 @@ async function importFromBuffer(buffer) {
     const row = rows[i];
     const rowNum = i + 2; // +2 : ligne 1 = en-têtes
 
-    const rowErrors = validateRow(row, categoriesMap, storesMap);
+    const rowErrors = validateRow(row, categoriesMap, storesMap, nonLeaf);
     if (rowErrors.length > 0) {
       report.skipped++;
       report.errors.push({ row: rowNum, name: row.name || '(sans nom)', errors: rowErrors });
@@ -149,6 +155,7 @@ async function importFromBuffer(buffer) {
       isActive: row.isActive !== undefined && row.isActive !== '' ? toBool(row.isActive) : true,
       isFeatured: row.isFeatured !== undefined && row.isFeatured !== '' ? toBool(row.isFeatured) : false,
       categoryId: categoriesMap.get(catKey),
+      ...(['FEMME', 'HOMME', 'MIXTE'].includes(String(row.gender || '').trim().toUpperCase()) && { gender: String(row.gender).trim().toUpperCase() }),
       storeId: storeId || null,
     };
 

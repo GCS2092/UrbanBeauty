@@ -259,71 +259,55 @@ export default function AdminSuppliers() {
             <p className="font-medium">Aucun fournisseur trouvé</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-gray-100 bg-gray-50 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                  <th className="px-6 py-3">Fournisseur</th>
-                  <th className="px-6 py-3">Téléphone</th>
-                  <th className="px-6 py-3">Email</th>
-                  <th className="px-6 py-3">Adresse</th>
-                  <th className="px-6 py-3">Produits assignés</th>
-                  <th className="px-6 py-3">Statut</th>
-                  <th className="px-6 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {filteredSuppliers.map((s) => (
-                  <tr key={s.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-6 py-4 font-medium text-gray-900">{s.name}</td>
-                    <td className="px-6 py-4 text-gray-600">
-                      {s.phone || <span className="text-gray-300 italic">—</span>}
-                    </td>
-                    <td className="px-6 py-4 text-gray-600">
-                      {s.email || <span className="text-gray-300 italic">—</span>}
-                    </td>
-                    <td className="px-6 py-4 text-gray-600 max-w-[200px] truncate">
-                      {s.address || <span className="text-gray-300 italic">—</span>}
-                    </td>
-                    <td className="px-6 py-4">
+          <div className="p-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {filteredSuppliers.map((s) => (
+                <div key={s.id} className="border border-gray-200 rounded-xl overflow-hidden hover:shadow-md hover:border-gray-300 transition-all">
+                  <div className="p-4 space-y-3">
+                    <div className="font-medium text-gray-900">{s.name}</div>
+
+                    <div className="text-xs text-gray-500 space-y-1">
+                      <div>Téléphone: {s.phone || <span className="text-gray-300 italic">—</span>}</div>
+                      <div>Email: {s.email || <span className="text-gray-300 italic">—</span>}</div>
+                      <div className="truncate">Adresse: {s.address || <span className="text-gray-300 italic">—</span>}</div>
+                    </div>
+
+                    <div className="flex items-center justify-between">
                       <button
                         onClick={() => openAssignPanel(s)}
                         className="text-xs px-2.5 py-1 rounded-full font-medium bg-purple-50 text-purple-700 hover:bg-purple-100 transition-colors"
                       >
                         {countFor(s.id)} produit{countFor(s.id) !== 1 ? "s" : ""} — Gérer
                       </button>
-                    </td>
-                    <td className="px-6 py-4">
                       <span
                         className={`px-2 py-0.5 rounded-full text-xs font-medium ${s.isActive ? "bg-emerald-100 text-emerald-700" : "bg-gray-100 text-gray-500"}`}
                       >
                         {s.isActive ? "Actif" : "Inactif"}
                       </span>
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <button
-                          onClick={() => openEdit(s)}
-                          className="text-xs px-3 py-1.5 rounded-md border border-gray-200 text-gray-600 hover:bg-gray-100 transition-colors font-medium"
-                        >
-                          Modifier
-                        </button>
-                        <button
-                          onClick={() => handleToggleActive(s)}
-                          className={`text-xs px-3 py-1.5 rounded-md border transition-colors font-medium ${
-                            s.isActive
-                              ? "border-red-200 text-red-600 hover:bg-red-50"
-                              : "border-emerald-200 text-emerald-600 hover:bg-emerald-50"
-                          }`}
-                        >
-                          {s.isActive ? "Désactiver" : "Activer"}
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    </div>
+
+                    <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
+                      <button
+                        onClick={() => openEdit(s)}
+                        className="text-xs px-3 py-1.5 rounded-md border border-gray-200 text-gray-600 hover:bg-gray-100 transition-colors font-medium"
+                      >
+                        Modifier
+                      </button>
+                      <button
+                        onClick={() => handleToggleActive(s)}
+                        className={`text-xs px-3 py-1.5 rounded-md border transition-colors font-medium ${
+                          s.isActive
+                            ? "border-red-200 text-red-600 hover:bg-red-50"
+                            : "border-emerald-200 text-emerald-600 hover:bg-emerald-50"
+                        }`}
+                      >
+                        {s.isActive ? "Désactiver" : "Activer"}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </div>

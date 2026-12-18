@@ -11,7 +11,7 @@ async function generateTemplate() {
     name: 'Robe Wax Élégante', slug: '', description: 'Belle robe en wax',
     price: 25000, comparePrice: 30000, purchasePrice: 15000, stock: 10,
     lowStockAlert: 5, overstockAlert: '', isActive: 'VRAI', isFeatured: 'FAUX',
-    categorySlug: categories[0]?.slug || 'a-remplir', storeCode: stores[0]?.code || '',
+    categorySlug: categories[0]?.slug || 'a-remplir', storeCode: stores[0]?.code || '', gender: 'MIXTE',
   }];
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(exampleRow), 'Produits');
 
@@ -37,7 +37,7 @@ async function exportProducts() {
     price: p.price, comparePrice: p.comparePrice ?? '', purchasePrice: p.purchasePrice ?? '',
     stock: p.stock, lowStockAlert: p.lowStockAlert, overstockAlert: p.overstockAlert ?? '',
     isActive: p.isActive ? 'VRAI' : 'FAUX', isFeatured: p.isFeatured ? 'VRAI' : 'FAUX',
-    categorySlug: p.category?.slug || '', storeCode: p.store?.code || '',
+    categorySlug: p.category?.slug || '', storeCode: p.store?.code || '', gender: p.gender || 'MIXTE',
   }));
 
   const variantRows = products.flatMap((p) =>

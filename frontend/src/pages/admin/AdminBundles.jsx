@@ -231,33 +231,27 @@ export default function AdminBundles() {
         </div>
       ) : (
         <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-gray-100 bg-gray-50 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                <th className="px-6 py-3">Nom</th>
-                <th className="px-6 py-3">Réduction</th>
-                <th className="px-6 py-3">Produits min</th>
-                <th className="px-6 py-3">Statut</th>
-                <th className="px-6 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
+          <div className="p-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {bundles.map((bundle) => (
-                <tr key={bundle.id} className="hover:bg-gray-50 transition-colors">
-                  <td className="px-6 py-4 font-medium text-gray-900">{bundle.name}</td>
-                  <td className="px-6 py-4">
-                    <span className="bg-emerald-100 text-emerald-700 px-2 py-1 rounded text-xs font-semibold">
-                      {formatDiscount(bundle)}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 text-gray-600">{bundle.minProducts} produit{bundle.minProducts > 1 ? 's' : ''}</td>
-                  <td className="px-6 py-4">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${bundle.isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-500'}`}>
-                      {bundle.isActive ? 'Actif' : 'Inactif'}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 text-right">
-                    <div className="flex items-center justify-end gap-2">
+                <div key={bundle.id} className="border border-gray-200 rounded-xl overflow-hidden hover:shadow-md hover:border-gray-300 transition-all">
+                  <div className="p-4 space-y-3">
+                    <div className="font-medium text-gray-900">{bundle.name}</div>
+
+                    <div className="flex items-center justify-between">
+                      <span className="bg-emerald-100 text-emerald-700 px-2 py-1 rounded text-xs font-semibold">
+                        {formatDiscount(bundle)}
+                      </span>
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${bundle.isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-500'}`}>
+                        {bundle.isActive ? 'Actif' : 'Inactif'}
+                      </span>
+                    </div>
+
+                    <div className="text-xs text-gray-500">
+                      {bundle.minProducts} produit{bundle.minProducts > 1 ? 's' : ''} minimum
+                    </div>
+
+                    <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
                       <button
                         onClick={() => openEdit(bundle)}
                         className="text-xs px-3 py-1.5 rounded-md border border-gray-200 text-gray-600 hover:bg-gray-100 transition-colors font-medium"
@@ -271,11 +265,11 @@ export default function AdminBundles() {
                         Supprimer
                       </button>
                     </div>
-                  </td>
-                </tr>
+                  </div>
+                </div>
               ))}
-            </tbody>
-          </table>
+            </div>
+          </div>
         </div>
       )}
 

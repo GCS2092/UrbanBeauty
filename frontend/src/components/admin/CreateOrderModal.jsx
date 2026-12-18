@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { adminApi } from '../../api/admin.api';
+import CategoryOptions from './CategoryOptions';
 
 const ORDER_STATUSES = [
   { value: 'DRAFT',      label: 'Brouillon WhatsApp' },
@@ -333,9 +334,7 @@ export default function CreateOrderModal({ onClose, onCreated, storeId }) {
                 <select value={selectedCategoryId} onChange={(e) => setSelectedCategoryId(e.target.value)}
                   className="border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-rose-300">
                   <option value="">Toutes catégories</option>
-                  {categories.map((c) => (
-                    <option key={c.id} value={c.id}>{c.name}</option>
-                  ))}
+                  <CategoryOptions categories={categories} />
                 </select>
               </div>
 

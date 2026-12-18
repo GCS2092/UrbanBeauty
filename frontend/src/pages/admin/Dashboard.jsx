@@ -396,7 +396,8 @@ export default function Dashboard() {
             </div>
             <div className="divide-y divide-stone-50">
               {data.categories.slice(0, 5).map((c) => {
-                const count = data.products.filter(p => p.categoryId === c.id).length;
+                const ids = [c.id, ...(c.children || []).map((k) => k.id)];
+                const count = data.products.filter(p => ids.includes(p.categoryId)).length;
                 return (
                   <div key={c.id} className="px-5 py-3 flex items-center gap-3">
                     {c.imageUrl ? (

@@ -221,33 +221,18 @@ export default function AdminCoupons() {
             <p className="font-medium">Aucun coupon</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-gray-100 bg-gray-50 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                  <th className="px-6 py-3">Code</th>
-                  <th className="px-6 py-3">Boutique</th>{/* ← NOUVEAU */}
-                  <th className="px-6 py-3">Réduction</th>
-                  <th className="px-6 py-3">Min. commande</th>
-                  <th className="px-6 py-3">Utilisations</th>
-                  <th className="px-6 py-3">Expiration</th>
-                  <th className="px-6 py-3">Statut / Site</th>
-                  <th className="px-6 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {coupons.map((c) => {
-                  const shownOnSite = c.isActive &&
-                    (!c.expiresAt || new Date(c.expiresAt) > new Date()) &&
-                    (c.maxUses == null || c.usedCount < c.maxUses);
-                  const store = stores.find(s => s.id === c.storeId);  // ← NOUVEAU
-                  return (
-                    <tr key={c.id} className="hover:bg-gray-50 transition-colors">
-                      <td className="px-6 py-4">
+          <div className="p-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {coupons.map((c) => {
+                const shownOnSite = c.isActive &&
+                  (!c.expiresAt || new Date(c.expiresAt) > new Date()) &&
+                  (c.maxUses == null || c.usedCount < c.maxUses);
+                const store = stores.find(s => s.id === c.storeId);
+                return (
+                  <div key={c.id} className="border border-gray-200 rounded-xl overflow-hidden hover:shadow-md hover:border-gray-300 transition-all">
+                    <div className="p-4 space-y-3">
+                      <div className="flex items-center justify-between">
                         <span className="font-mono font-semibold text-gray-900 bg-gray-100 px-2 py-1 rounded">{c.code}</span>
-                      </td>
-                      {/* ← NOUVEAU : colonne boutique */}
-                      <td className="px-6 py-4">
                         {store ? (
                           <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
                             store.code === 'SONTECH'
@@ -259,38 +244,40 @@ export default function AdminCoupons() {
                         ) : (
                           <span className="text-xs text-gray-300 italic">Toutes</span>
                         )}
-                      </td>
-                      <td className="px-6 py-4 font-medium text-gray-900">{formatDiscount(c.type, c.value)}</td>
-                      <td className="px-6 py-4 text-gray-600">{c.minOrderAmount ? `${Number(c.minOrderAmount).toLocaleString('fr-FR')} FCFA` : '—'}</td>
-                      <td className="px-6 py-4 text-gray-600">{c.usedCount ?? 0}{c.maxUses ? ` / ${c.maxUses}` : ''}</td>
-                      <td className="px-6 py-4 text-gray-600">{formatDate(c.expiresAt)}</td>
-                      <td className="px-6 py-4">
-                        <div className="flex flex-col gap-1">
-                          <button
-                            onClick={() => handleToggleActive(c)}
-                            className={`px-2 py-1 rounded-full text-xs font-medium w-fit transition-colors ${c.isActive ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'}`}
-                          >
-                            {c.isActive ? 'Actif' : 'Inactif'}
-                          </button>
-                          {shownOnSite && (
-                            <span className="text-[10px] text-rose-500 font-medium flex items-center gap-1">
-                              <span className="w-1.5 h-1.5 bg-rose-500 rounded-full inline-block animate-pulse" />
-                              Affiché sur le site
-                            </span>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 text-right">
-                        <div className="flex items-center justify-end gap-2">
-                          <button onClick={() => openEdit(c)} className="text-xs px-3 py-1.5 rounded-md border border-gray-200 text-gray-600 hover:bg-gray-100 transition-colors font-medium">Modifier</button>
-                          <button onClick={() => openDelete(c)} className="text-xs px-3 py-1.5 rounded-md border border-red-200 text-red-600 hover:bg-red-50 transition-colors font-medium">Supprimer</button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                      </div>
+
+                      <div className="font-medium text-gray-900">{formatDiscount(c.type, c.value)}</div>
+
+                      <div className="text-xs text-gray-500 space-y-1">
+                        <div>Min. commande: {c.minOrderAmount ? `${Number(c.minOrderAmount).toLocaleString('fr-FR')} FCFA` : '—'}</div>
+                        <div>Utilisations: {c.usedCount ?? 0}{c.maxUses ? ` / ${c.maxUses}` : ''}</div>
+                        <div>Expiration: {formatDate(c.expiresAt)}</div>
+                      </div>
+
+                      <div className="flex flex-col gap-1">
+                        <button
+                          onClick={() => handleToggleActive(c)}
+                          className={`px-2 py-1 rounded-full text-xs font-medium w-fit transition-colors ${c.isActive ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'}`}
+                        >
+                          {c.isActive ? 'Actif' : 'Inactif'}
+                        </button>
+                        {shownOnSite && (
+                          <span className="text-[10px] text-rose-500 font-medium flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 bg-rose-500 rounded-full inline-block animate-pulse" />
+                            Affiché sur le site
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
+                        <button onClick={() => openEdit(c)} className="text-xs px-3 py-1.5 rounded-md border border-gray-200 text-gray-600 hover:bg-gray-100 transition-colors font-medium">Modifier</button>
+                        <button onClick={() => openDelete(c)} className="text-xs px-3 py-1.5 rounded-md border border-red-200 text-red-600 hover:bg-red-50 transition-colors font-medium">Supprimer</button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}
       </div>

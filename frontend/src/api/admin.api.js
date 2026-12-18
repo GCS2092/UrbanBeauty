@@ -77,7 +77,7 @@ export const adminApi = {
   // ── Autres ───────────────────────────────────────────────────────
   getAuditLogs: (params) => api.get('/api/admin/audit', { params }),
   getStores:    ()       => api.get('/api/admin/stores'),
-  getCategories:()       => api.get('/api/categories'),
+  getCategories: () => api.get('/api/categories/flat'),
   getSettings:  ()       => api.get('/api/settings'),
   updateSettings:(data)  => api.put('/api/settings', data),
 
