@@ -21,26 +21,16 @@ function Pill({ on, color, onClick, children }) {
   );
 }
 
-// Rangee 1 : public (Femmes / Hommes). Rangee 2 : sous-categories (apparait seulement si un genre est selectionne)
-function Toolbar({ category, active, onActive, gender, onGender }) {
+// Filtres par genre uniquement (Femmes / Hommes / Mixte)
+function Toolbar({ category, gender, onGender }) {
   const color = getCategoryTheme(category).color;
-  const kids = category.children || [];
-  const showSubcategories = gender && gender !== ''; // Afficher sous-catégories seulement si un genre est sélectionné
   return (
-    <div className="mb-3 space-y-2">
+    <div className="mb-3">
       <div className="flex gap-2 overflow-x-auto scrollbar-hide">
         {GENDERS.map(([v, label]) => (
           <Pill key={v || 'all'} on={gender === v} color={color} onClick={() => onGender(v)}>{label}</Pill>
         ))}
       </div>
-      {showSubcategories && kids.length > 0 && (
-        <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1 animate-fade-in">
-          <Pill on={active === null} color={color} onClick={() => onActive(null)}>Tout</Pill>
-          {kids.map((k) => (
-            <Pill key={k.slug} on={active === k.slug} color={color} onClick={() => onActive(k.slug)}>{k.name}</Pill>
-          ))}
-        </div>
-      )}
     </div>
   );
 }
@@ -48,7 +38,6 @@ function Toolbar({ category, active, onActive, gender, onGender }) {
 function CategoryBlock({ category }) {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
-  const [active, setActive] = useState(null);
   const [gender, setGender] = useState('');
 
   useEffect(() => {
@@ -63,12 +52,11 @@ function CategoryBlock({ category }) {
     return () => io.disconnect();
   }, [visible]);
 
-  const slug = active || category.slug;
   const { data, isLoading } = useQuery({
-    queryKey: ['products', 'category-block', { category: slug, gender, storeId: STORE_ID }],
+    queryKey: ['products', 'category-block', { category: category.slug, gender, storeId: STORE_ID }],
     queryFn: () =>
       productsApi
-        .getAll({ page: 1, limit: 8, category: slug, gender: gender || undefined, storeId: STORE_ID })
+        .getAll({ page: 1, limit: 8, category: category.slug, gender: gender || undefined, storeId: STORE_ID })
         .then((r) => r.data),
     enabled: visible,
     staleTime: 60000,
@@ -78,7 +66,7 @@ function CategoryBlock({ category }) {
   const loading = !visible || isLoading;
 
   // Categorie entierement vide (sans filtre actif) : on ne l'affiche pas
-  if (visible && !isLoading && active === null && !gender && products.length === 0) return null;
+  if (visible && !isLoading && !gender && products.length === 0) return null;
 
   return (
     <div ref={ref} id={`cat-${category.slug}`} className="scroll-mt-24">
@@ -87,7 +75,7 @@ function CategoryBlock({ category }) {
         products={products}
         loading={loading}
         totalCount={data?.total || products.length}
-        toolbar={<Toolbar category={category} active={active} onActive={setActive} gender={gender} onGender={setGender} />}
+        toolbar={<Toolbar category={category} gender={gender} onGender={setGender} />}
       />
     </div>
   );
