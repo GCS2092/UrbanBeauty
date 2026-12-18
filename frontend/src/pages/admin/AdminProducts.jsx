@@ -601,6 +601,7 @@ export default function AdminProducts() {
   // ── Modal "Nouvelle catégorie" ──
   const [showCategoryModal, setShowCategoryModal] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState("");
+  const [newCategoryParent, setNewCategoryParent] = useState("");
   const [creatingCategory, setCreatingCategory] = useState(false);
   const [categoryError, setCategoryError] = useState("");
 
@@ -656,16 +657,23 @@ export default function AdminProducts() {
       const res = await fetch(`${API_URL}/api/categories`, {
         method: "POST",
         headers,
-        body: JSON.stringify({ name, slug: slugify(name) }),
+        body: JSON.stringify({ name, slug: slugify(name), ...(newCategoryParent && { parentId: newCategoryParent }) }),
       });
       if (!res.ok) {
         const err = await res.json();
         throw new Error(err.message || "Erreur lors de la création");
       }
       const newCategory = await res.json();
-      setCategories((prev) => [...prev, newCategory]);
+      try {
+        const fr = await fetch(`${API_URL}/api/categories/flat`);
+        const fd = await fr.json();
+        setCategories(Array.isArray(fd) ? fd : fd.data || []);
+      } catch (e2) {
+        setCategories((prev) => [...prev, newCategory]);
+      }
       setForm((prev) => ({ ...prev, categoryId: newCategory.id }));
       setNewCategoryName("");
+      setNewCategoryParent("");
       setShowCategoryModal(false);
       showToast("Catégorie créée ✓");
     } catch (e) {
@@ -1752,6 +1760,7 @@ export default function AdminProducts() {
                 onClick={() => {
                   setShowCategoryModal(false);
                   setNewCategoryName("");
+                  setNewCategoryParent("");
                   setCategoryError("");
                 }}
                 className="text-gray-400 hover:text-gray-600 text-xl leading-none"
@@ -1794,12 +1803,35 @@ export default function AdminProducts() {
               )}
             </div>
 
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Rattacher à</label>
+              <select
+                value={newCategoryParent}
+                onChange={(e) => setNewCategoryParent(e.target.value)}
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black/20 focus:border-gray-400"
+              >
+                <option value="">Aucune (catégorie principale)</option>
+                {categories.filter((c) => !c.parentId).map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
+              <p className="text-xs text-gray-400 mt-1">
+                Ex : pour des sandales, choisissez Chaussures. Pour une nouvelle famille (Montres...), laissez vide.
+              </p>
+              {newCategoryParent && products.some((p) => p.categoryId === newCategoryParent) && (
+                <p className="text-xs text-amber-700 bg-amber-50 rounded-lg p-2 mt-2">
+                  Attention : cette catégorie contient déjà des produits directs. Une fois qu'elle a une sous-catégorie, il faudra les déplacer vers une sous-catégorie précise.
+                </p>
+              )}
+            </div>
+
             <div className="flex gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => {
                   setShowCategoryModal(false);
                   setNewCategoryName("");
+                  setNewCategoryParent("");
                   setCategoryError("");
                 }}
                 className="flex-1 border border-gray-200 text-gray-700 rounded-lg py-2 text-sm font-medium hover:bg-gray-50 transition-colors"
