@@ -35,7 +35,7 @@ import TwoFactorSetup from './pages/auth/TwoFactorSetup';
 import TwoFactorVerify from './pages/auth/TwoFactorVerify';
 
 // ✅ Pages boutique : chargées immédiatement, ce sont celles vues par tous les visiteurs
-import Home from './pages/home/Home';
+import Home from './pages/shop/Home';
 import Products from './pages/shop/Products';
 import ProductDetail from './pages/shop/ProductDetail';
 import About from './pages/shop/About';
