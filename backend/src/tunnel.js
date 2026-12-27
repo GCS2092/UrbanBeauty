@@ -64,9 +64,10 @@ function connectSSH() {
 }
 
 async function startTunnel() {
-  const server = net.createServer((socket) => {
+  const server = net.createServer(async (socket) => {
     socket.on('error', () => {});
-    if (!ready || !sshClient) return socket.destroy();
+    for (let i = 0; i < 20 && !sshClient; i++) await new Promise((r) => setTimeout(r, 200));
+    if (!sshClient || socket.destroyed) return socket.destroy();
 
     sshClient.forwardOut('127.0.0.1', 0, REMOTE_HOST, REMOTE_PORT, (err, stream) => {
       if (err) {
