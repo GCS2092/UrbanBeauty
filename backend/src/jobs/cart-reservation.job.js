@@ -11,7 +11,15 @@ const CLIENT_URL =
   process.env.FRONTEND_URL || process.env.CLIENT_URL || 'http://localhost:5173';
 
 // Rappel envoyé quand il reste ce temps (ou moins) avant l'expiration.
-const REMINDER_WINDOW_MS = 5 * 60 * 1000;
+const REMINDER_WINDOW_MS = 10 * 60 * 1000; // rappel au plus tôt
+const REMINDER_MIN_MS = 2 * 60 * 1000;     // rappel au plus tard
+
+// Rappel au dernier quart de la réservation, entre 2 et 10 minutes avant la fin.
+function isReminderDue(item, now) {
+  const duration = item.expiresAt - item.updatedAt;
+  const lead = Math.min(REMINDER_WINDOW_MS, Math.max(REMINDER_MIN_MS, duration / 4));
+  return item.expiresAt - now <= lead;
+}
 
 // Paniers sans propriétaire (invités / anonymes) non touchés depuis 30 jours.
 const STALE_CART_AGE_MS = 30 * 24 * 60 * 60 * 1000;
@@ -128,7 +136,7 @@ async function sendCartReservationReminders() {
   const now = new Date();
   const horizon = new Date(now.getTime() + REMINDER_WINDOW_MS);
 
-  const items = await prisma.cartItem.findMany({
+  const candidates = await prisma.cartItem.findMany({
     where: {
       expiresAt: { gt: now, lte: horizon },
       reminderSentAt: null,
@@ -137,6 +145,7 @@ async function sendCartReservationReminders() {
     include: cartItemInclude,
     take: 200,
   });
+  const items = candidates.filter((item) => isReminderDue(item, now));
 
   if (!items.length) return { reminded: 0 };
 

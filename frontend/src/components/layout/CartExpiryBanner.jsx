@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Timer } from 'lucide-react';
 import useCartStore from '../../store/cartStore';
 
-const WINDOW_MS = 5 * 60 * 1000;
+
 
 export default function CartExpiryBanner() {
   const { cart } = useCartStore();
@@ -16,11 +16,19 @@ export default function CartExpiryBanner() {
   }, []);
 
   const times = (cart?.items || [])
-    .map((item) => (item.expiresAt ? new Date(item.expiresAt).getTime() - now : 0))
-    .filter((ms) => ms > 0);
+    .filter((item) => item.expiresAt)
+    .map((item) => {
+      const end = new Date(item.expiresAt).getTime();
+      const duration = item.updatedAt ? end - new Date(item.updatedAt).getTime() : 0;
+      // Dernier quart de la réservation, entre 2 et 10 minutes
+      const lead = Math.min(10 * 60 * 1000, Math.max(2 * 60 * 1000, duration / 4));
+      const left = end - now;
+      return left > 0 && left <= lead ? left : 0;
+    })
+    .filter(Boolean);
   const remaining = times.length ? Math.min(...times) : 0;
 
-  if (!remaining || remaining > WINDOW_MS) return null;
+  if (!remaining) return null;
   if (pathname.startsWith('/cart') || pathname.includes('checkout')) return null;
 
   const total = Math.floor(remaining / 1000);
