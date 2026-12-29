@@ -1,4 +1,4 @@
-﻿import { Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Truck } from 'lucide-react';
 import { FaFacebook, FaTiktok, FaInstagram, FaPinterest } from 'react-icons/fa';
 
@@ -51,7 +51,7 @@ export default function Footer() {
 
           <div className="lg:col-span-3 grid grid-cols-3 gap-4 sm:gap-8">
             <div>
-              <h4 className="text-rose-400 font-semibold mb-3 text-sm uppercase tracking-wider">Boutique</h4>
+              <h4 className="text-rose-400 font-semibold mb-3 text-sm uppercase tracking-wider"><span className="block whitespace-nowrap text-[11px] tracking-normal sm:text-sm">Boutique</span></h4>
               <ul className="space-y-2 text-sm">
                 <li><Link to="/products" className="hover:text-white transition-colors">Tous les produits</Link></li>
                 <li><Link to="/cart" className="hover:text-white transition-colors">Mon panier</Link></li>
@@ -61,7 +61,7 @@ export default function Footer() {
             </div>
 
             <div>
-              <h4 className="text-rose-400 font-semibold mb-3 text-sm uppercase tracking-wider">Mon compte</h4>
+              <h4 className="text-rose-400 font-semibold mb-3 text-sm uppercase tracking-wider"><span className="block whitespace-nowrap text-[11px] tracking-normal sm:text-sm">Mon compte</span></h4>
               <ul className="space-y-2 text-sm">
                 <li><Link to="/account/profile" className="hover:text-white transition-colors">Profil</Link></li>
                 <li><Link to="/account/addresses" className="hover:text-white transition-colors">Adresses</Link></li>
@@ -70,7 +70,7 @@ export default function Footer() {
             </div>
 
             <div>
-              <h4 className="text-rose-400 font-semibold mb-3 text-sm uppercase tracking-wider">Informations</h4>
+              <h4 className="text-rose-400 font-semibold mb-3 text-sm uppercase tracking-wider"><span className="block whitespace-nowrap text-[11px] tracking-normal sm:text-sm">Informations</span></h4>
               <ul className="space-y-2 text-sm">
                 <li><Link to="/about" className="hover:text-white transition-colors">A propos</Link></li>
                 <li><Link to="/contact" className="hover:text-white transition-colors">Nous contacter</Link></li>
