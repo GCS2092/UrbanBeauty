@@ -95,6 +95,7 @@ export default function Navbar() {
   const [trackNumber, setTrackNumber] = useState('');
   const [categories, setCategories] = useState([]);
   const [openDropdown, setOpenDropdown] = useState(null);
+  const [expandedMenu, setExpandedMenu] = useState(null);
 
   // Charger les catégories dynamiquement avec sous-catégories
   useEffect(() => {
@@ -476,7 +477,7 @@ export default function Navbar() {
                   {/* Sous-catégories sur mobile */}
                   {hasChildren && (
                     <div className="ml-4 mt-1 space-y-1">
-                      {link.children.map((child) => (
+                      {(expandedMenu === link.to ? link.children : link.children.slice(0, 3)).map((child) => (
                         <NavLink
                           key={child.id}
                           to={`/products?category=${child.slug}`}
@@ -490,6 +491,15 @@ export default function Navbar() {
                           {child.name}
                         </NavLink>
                       ))}
+                      {link.children.length > 3 && (
+                        <button
+                          type="button"
+                          onClick={() => setExpandedMenu(expandedMenu === link.to ? null : link.to)}
+                          className="block w-full text-left text-sm font-medium px-3 py-2 rounded-lg text-rose-600 hover:bg-stone-50"
+                        >
+                          {expandedMenu === link.to ? 'Voir moins' : 'Voir plus'}
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>
