@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { X, Download, Bell, Zap, Package, Tag } from 'lucide-react';
 import OneSignal from 'react-onesignal';
+import useCartStore from '../store/cartStore';
 
 const STORAGE_KEY = 'pwa_banner_dismissed';
 
@@ -22,29 +23,33 @@ export default function PWAInstallBanner() {
   const [device, setDevice]           = useState('desktop');
   const [notifStatus, setNotifStatus] = useState('default');
 
+  const hasItems = useCartStore((s) => (s.cart?.items?.length || 0) > 0);
+
   useEffect(() => {
     if (isInStandaloneMode()) return;
-    if (sessionStorage.getItem(STORAGE_KEY)) return;
-
     setDevice(getDeviceType());
-
-    // ✅ Lire le statut permission depuis OneSignal (déjà initialisé dans main.jsx)
-    try {
-      const granted = OneSignal.Notifications.permission;
-      setNotifStatus(granted ? 'granted' : 'default');
-    } catch {
-      if ('Notification' in window) setNotifStatus(Notification.permission);
-    }
+    if ('Notification' in window) setNotifStatus(Notification.permission);
 
     const handler = (e) => { e.preventDefault(); setDeferred(e); };
+    const openGuide = () => { setStep('guide'); setShow(true); };
     window.addEventListener('beforeinstallprompt', handler);
-
-    const t = setTimeout(() => setShow(true), 4000);
-    return () => { clearTimeout(t); window.removeEventListener('beforeinstallprompt', handler); };
+    window.addEventListener('open-install-guide', openGuide);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handler);
+      window.removeEventListener('open-install-guide', openGuide);
+    };
   }, []);
 
+  useEffect(() => {
+    if (isInStandaloneMode()) return;
+    const last = Number(localStorage.getItem(STORAGE_KEY) || 0);
+    if (Date.now() - last < 7 * 24 * 60 * 60 * 1000) return;
+    const t = setTimeout(() => setShow(true), hasItems ? 3000 : 45000);
+    return () => clearTimeout(t);
+  }, [hasItems]);
+
   const dismiss = () => {
-    sessionStorage.setItem(STORAGE_KEY, '1');
+    localStorage.setItem(STORAGE_KEY, String(Date.now()));
     setShow(false);
   };
 
@@ -131,10 +136,10 @@ export default function PWAInstallBanner() {
   // ── Guide d'installation manuelle ──────────────────────────────────────────
   if (step === 'guide') {
     const iosSteps = [
-      { icon: '⬆️', text: "Appuyez sur le bouton Partager (rectangle avec flèche vers le haut) en bas de Safari" },
-      { icon: '📲', text: "Faites défiler et appuyez sur « Sur l'écran d'accueil »" },
-      { icon: '✅', text: "Appuyez sur « Ajouter » en haut à droite" },
-      { icon: '🔔', text: "Une fois l'app ajoutée, ouvrez-la depuis l'écran d'accueil pour pouvoir activer les notifications" },
+      { icon: '⬆️', text: "Touchez Partager (ou ⋯ puis Partager)" },
+      { icon: '➕', text: "Faites défiler, puis « Sur l'écran d'accueil »" },
+      { icon: '✅', text: "Activez « Ouvrir comme app web », puis Ajouter" },
+      { icon: '🔔', text: "Ouvrez SonShop depuis sa nouvelle icône" },
     ];
     const androidSteps = [
       { icon: '⋮',  text: "Appuyez sur les 3 points en haut à droite de Chrome" },
@@ -145,7 +150,13 @@ export default function PWAInstallBanner() {
       { icon: '⬇️', text: "Cliquez sur l'icône d'installation dans la barre d'adresse (Chrome/Edge)" },
       { icon: '✅', text: "Cliquez sur « Installer »" },
     ];
-    const steps = device === 'ios' ? iosSteps : device === 'android' ? androidSteps : desktopSteps;
+    const inApp = /FBAN|FBAV|Instagram|TikTok|musical_ly|Snapchat/i.test(navigator.userAgent);
+    const inAppSteps = [
+      { icon: '⋯', text: "Ouvrez le menu de cette application (les trois points)" },
+      { icon: '🌐', text: "Choisissez « Ouvrir dans le navigateur » (Safari ou Chrome)" },
+      { icon: '📲', text: "Sur SonShop, relancez l'installation" },
+    ];
+    const steps = inApp ? inAppSteps : device === 'ios' ? iosSteps : device === 'android' ? androidSteps : desktopSteps;
 
     // Sur iOS, la demande de notif ne fonctionne qu'une fois l'app ouverte en
     // mode standalone (depuis l'écran d'accueil) — inutile de proposer le
@@ -208,7 +219,7 @@ export default function PWAInstallBanner() {
 
   // ── Bannière principale ───────────────────────────────────────────────────
   return (
-    <div className="fixed bottom-4 left-4 right-4 z-50 sm:left-auto sm:right-4 sm:w-96">
+    <div className="fixed bottom-20 md:bottom-4 left-4 right-4 z-50 sm:left-auto sm:right-4 sm:w-96">
       <div className="bg-white rounded-2xl shadow-2xl border border-stone-100 overflow-hidden">
         <div className="bg-gradient-to-r from-rose-500 to-rose-600 px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2.5">

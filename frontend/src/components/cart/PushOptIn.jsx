@@ -29,7 +29,7 @@ export default function PushOptIn() {
   const enable = async () => {
     try {
       if (!OneSignal.Notifications.isPushSupported()) {
-        toast.info("Sur iPhone, ajoutez d'abord SonShop à l'écran d'accueil.");
+        window.dispatchEvent(new Event('open-install-guide'));
         return;
       }
       await OneSignal.Notifications.requestPermission();
