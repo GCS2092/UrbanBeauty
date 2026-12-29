@@ -36,6 +36,7 @@ async function sendPushNotification({ userId, title, message, url = '/' }) {
       }
     );
     console.log('✅ Push OneSignal envoyé à userId:', userId, '| response:', JSON.stringify(res.data));
+    return Boolean(res.data?.id);
   } catch (err) {
     console.error('❌ Erreur OneSignal:', err.response?.data || err.message);
   }

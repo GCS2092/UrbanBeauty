@@ -5,6 +5,7 @@ const {
   buildCartReminderEmail,
   buildCartExpiredEmail,
 } = require('../utils/email.utils');
+const { sendPushNotification } = require('../services/notification.service');
 
 const CLIENT_URL =
   process.env.FRONTEND_URL || process.env.CLIENT_URL || 'http://localhost:5173';
@@ -148,11 +149,19 @@ async function sendCartReservationReminders() {
 
   let reminded = 0;
   for (const cartItems of byCart.values()) {
-    const email = cartItems[0]?.cart?.user?.email;
-    if (!email) continue; // invité : pas d'email
+    const cart = cartItems[0]?.cart;
+    const externalId = cart?.userId || (cart?.anonymousId ? `anon_${cart.anonymousId}` : null);
 
-    const sent = await sendCartEmails(cartItems, buildCartReminderEmail);
-    if (sent) {
+    const emailSent = await sendCartEmails(cartItems, buildCartReminderEmail);
+    const pushSent = externalId
+      ? await sendPushNotification({
+          userId: externalId,
+          title: 'Votre panier expire bientôt',
+          message: 'Plus que quelques minutes pour finaliser votre commande.',
+          url: '/cart',
+        })
+      : false;
+    if (emailSent || pushSent) {
       await prisma.cartItem.updateMany({
         where: { id: { in: cartItems.map((i) => i.id) } },
         data: { reminderSentAt: new Date() },

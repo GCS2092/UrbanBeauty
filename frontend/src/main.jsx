@@ -10,9 +10,9 @@ OneSignal.init({
   appId: import.meta.env.VITE_ONESIGNAL_APP_ID,
   notifyButton: { enable: false },
   allowLocalhostAsSecureOrigin: true,
-  serviceWorkerParam: { scope: '/' },
-  serviceWorkerPath: '/OneSignalSDKWorker.js',
-  serviceWorkerUpdaterPath: '/OneSignalSDKWorker.js',
+  serviceWorkerParam: { scope: '/push/onesignal/' },
+  serviceWorkerPath: '/push/onesignal/OneSignalSDKWorker.js',
+  serviceWorkerUpdaterPath: '/push/onesignal/OneSignalSDKWorker.js',
 }).then(() => {
   console.log('OneSignal initialisé ✅')
 }).catch((err) => {

@@ -9,6 +9,7 @@ import { useAuth } from '../../context/AuthContext';
 import { couponsApi } from '../../api/coupons.api';
 import { categoriesApi } from '../../api/categories.api';
 import { STORE_ID } from '../../utils/constants';
+import CartExpiryBanner from './CartExpiryBanner';
 
 const TRACK_TITLE = "Le numéro de commande se trouve dans l'email ou le message WhatsApp de confirmation reçu après votre achat.";
 
@@ -579,6 +580,8 @@ export default function Navbar() {
           </div>
         )}
       </div>
+
+      <CartExpiryBanner />
 
       <style>{`
         @keyframes promoPulse {

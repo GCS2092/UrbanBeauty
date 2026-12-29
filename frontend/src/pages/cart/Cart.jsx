@@ -13,6 +13,7 @@ import Button from '../../components/ui/Button';
 import EmptyState from '../../components/shared/EmptyState';
 import Spinner from '../../components/ui/Spinner';
 import { toast } from 'sonner';
+import PushOptIn from '../../components/cart/PushOptIn';
 
 // Les destinations hors Senegal n'ont pas encore de tarif propre : elles passent par
 // une demande de commande. Drapeau du Senegal = destinations du Senegal.
@@ -161,6 +162,8 @@ export default function Cart() {
       {items.length > 0 && earliestExpiry && (
         <ReservationBanner key={earliestExpiry} expiresAt={earliestExpiry} onExpire={handleExpire} />
       )}
+
+      {items.length > 0 && earliestExpiry && <PushOptIn />}
 
       <h1 className="text-3xl font-bold text-stone-800 mb-8">
         Mon panier
