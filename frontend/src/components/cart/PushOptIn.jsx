@@ -20,7 +20,7 @@ export default function PushOptIn() {
   useEffect(() => {
     const timer = setTimeout(async () => {
       try {
-        if (OneSignal.Notifications.permission && (await link())) setEnabled(true);
+        if (OneSignal.User.PushSubscription.optedIn && (await link())) setEnabled(true);
       } catch { /* OneSignal indisponible */ }
     }, 2000);
     return () => clearTimeout(timer);
@@ -38,7 +38,11 @@ export default function PushOptIn() {
         return;
       }
       await OneSignal.User.PushSubscription.optIn();
-      if (await link()) setEnabled(true);
+      await link();
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+      const sub = OneSignal.User.PushSubscription;
+      if (sub.optedIn && sub.id) setEnabled(true);
+      else toast.error(`Abonnement incomplet (actif: ${sub.optedIn ? 'oui' : 'non'}, id: ${sub.id ? 'oui' : 'non'}, jeton: ${sub.token ? 'oui' : 'non'})`, { duration: 20000 });
     } catch {
       toast.error("Impossible d'activer les notifications.");
     }
